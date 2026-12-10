@@ -1,5 +1,6 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigiRandevuTakip.Models;
 using VeterinerKlinigiRandevuTakip.Data;
@@ -13,137 +14,179 @@ public class VeterinariansController : Controller
         _context = context;
     }
 
-    // GET: VETERINARIANS
-    public async Task<IActionResult> Index()    
+    // Load clinics for dropdown lists
+    private async Task LoadClinicsAsync(int? selectedClinicId = null)
     {
-        return View(await _context.Veterinarians.ToListAsync());
+        var clinics = await _context.Clinics
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        ViewData["ClinicId"] = new SelectList(
+            clinics,
+            "Id",
+            "Name",
+            selectedClinicId
+        );
     }
 
-    // GET: VETERINARIANS/Details/5
+    // GET: Veterinarians
+    public async Task<IActionResult> Index()
+    {
+        var veterinarians = await _context.Veterinarians
+            .Include(v => v.Clinic)
+            .ToListAsync();
+
+        return View(veterinarians);
+    }
+
+    // GET: Veterinarians/Details/5
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
-        {
             return NotFound();
-        }
 
         var veterinarian = await _context.Veterinarians
+            .Include(v => v.Clinic)
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (veterinarian == null)
-        {
             return NotFound();
-        }
 
         return View(veterinarian);
     }
 
-    // GET: VETERINARIANS/Create
-    public IActionResult Create()
+    // GET: Veterinarians/Create
+    public async Task<IActionResult> Create()
     {
+        await LoadClinicsAsync();
         return View();
     }
 
-    // POST: VETERINARIANS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: Veterinarians/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,FullName,Specialization,PhoneNumber,Email,ClinicId,Clinic,IsActive")] Veterinarian veterinarian)
+    public async Task<IActionResult> Create(
+        [Bind("Id,FullName,Specialization,PhoneNumber,Email,ClinicId,IsActive")]
+        Veterinarian veterinarian)
     {
-        if (ModelState.IsValid)
+        if (ModelState.IsValid &&
+            await _context.Clinics.AnyAsync(c => c.Id == veterinarian.ClinicId))
         {
             _context.Add(veterinarian);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        if (ModelState.IsValid)
+            ModelState.AddModelError("ClinicId", "Please select a valid clinic.");
+
+        await LoadClinicsAsync(veterinarian.ClinicId);
         return View(veterinarian);
     }
 
-    // GET: VETERINARIANS/Edit/5
+    // GET: Veterinarians/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
-        {
             return NotFound();
-        }
 
         var veterinarian = await _context.Veterinarians.FindAsync(id);
+
         if (veterinarian == null)
-        {
             return NotFound();
-        }
+
+        await LoadClinicsAsync(veterinarian.ClinicId);
+
         return View(veterinarian);
     }
 
-    // POST: VETERINARIANS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: Veterinarians/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,FullName,Specialization,PhoneNumber,Email,ClinicId,Clinic,IsActive")] Veterinarian veterinarian)
+    public async Task<IActionResult> Edit(
+        int? id,
+        [Bind("Id,FullName,Specialization,PhoneNumber,Email,ClinicId,IsActive")]
+        Veterinarian veterinarian)
     {
-        if (id != veterinarian.Id)
-        {
+        if (id == null || id != veterinarian.Id)
             return NotFound();
+
+        if (!ModelState.IsValid)
+        {
+            await LoadClinicsAsync(veterinarian.ClinicId);
+            return View(veterinarian);
         }
 
-        if (ModelState.IsValid)
+        var clinicExists = await _context.Clinics
+            .AnyAsync(c => c.Id == veterinarian.ClinicId);
+
+        if (!clinicExists)
         {
-            try
-            {
-                _context.Update(veterinarian);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!VeterinarianExists(veterinarian.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return RedirectToAction(nameof(Index));
+            ModelState.AddModelError("ClinicId", "Please select a valid clinic.");
+            await LoadClinicsAsync(veterinarian.ClinicId);
+            return View(veterinarian);
         }
-        return View(veterinarian);
+
+        var existingVeterinarian = await _context.Veterinarians.FindAsync(id);
+
+        if (existingVeterinarian == null)
+            return NotFound();
+
+        existingVeterinarian.FullName = veterinarian.FullName;
+        existingVeterinarian.Specialization = veterinarian.Specialization;
+        existingVeterinarian.PhoneNumber = veterinarian.PhoneNumber;
+        existingVeterinarian.Email = veterinarian.Email;
+        existingVeterinarian.ClinicId = veterinarian.ClinicId;
+        existingVeterinarian.IsActive = veterinarian.IsActive;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!VeterinarianExists(veterinarian.Id))
+                return NotFound();
+
+            throw;
+        }
+
+        return RedirectToAction(nameof(Index));
     }
 
-    // GET: VETERINARIANS/Delete/5
+    // GET: Veterinarians/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
-        {
             return NotFound();
-        }
 
         var veterinarian = await _context.Veterinarians
+            .Include(v => v.Clinic)
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (veterinarian == null)
-        {
             return NotFound();
-        }
 
         return View(veterinarian);
     }
 
-    // POST: VETERINARIANS/Delete/5
+    // POST: Veterinarians/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var veterinarian = await _context.Veterinarians.FindAsync(id);
+
         if (veterinarian != null)
         {
             _context.Veterinarians.Remove(veterinarian);
+            await _context.SaveChangesAsync();
         }
 
-        await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
 
-    private bool VeterinarianExists(int? id)
+    private bool VeterinarianExists(int id)
     {
         return _context.Veterinarians.Any(e => e.Id == id);
     }
