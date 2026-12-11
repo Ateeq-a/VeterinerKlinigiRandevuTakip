@@ -1,0 +1,64 @@
+@model VeterinerKlinigiRandevuTakip.Models.VeterinarianService
+
+@{
+    ViewData["Title"] = "Assign Veterinary Service";
+}
+
+<h1>Assign Veterinary Service</h1>
+<h4>Connect a Veterinarian to a Service</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinarianId"
+                       class="form-label">Veterinarian</label>
+
+                <select asp-for="VeterinarianId"
+                        asp-items="ViewBag.VeterinarianId"
+                        class="form-select">
+                    <option value="">-- Select Veterinarian --</option>
+                </select>
+
+                <span asp-validation-for="VeterinarianId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ServiceId"
+                       class="form-label">Service</label>
+
+                <select asp-for="ServiceId"
+                        asp-items="ViewBag.ServiceId"
+                        class="form-select">
+                    <option value="">-- Select Service --</option>
+                </select>
+
+                <span asp-validation-for="ServiceId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-info">
+                The veterinarian and service must belong
+                to the same active clinic.
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Assign Service
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back to List
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

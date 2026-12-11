@@ -1,0 +1,63 @@
+@model VeterinerKlinigiRandevuTakip.Models.VeterinarianService
+
+@{
+    ViewData["Title"] = "Edit Service Assignment";
+}
+
+<h1>Edit Service Assignment</h1>
+<h4>Update Veterinarian Service</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="VeterinarianId"
+                       class="form-label">Veterinarian</label>
+
+                <select asp-for="VeterinarianId"
+                        asp-items="ViewBag.VeterinarianId"
+                        class="form-select">
+                    <option value="">-- Select Veterinarian --</option>
+                </select>
+
+                <span asp-validation-for="VeterinarianId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ServiceId"
+                       class="form-label">Service</label>
+
+                <select asp-for="ServiceId"
+                        asp-items="ViewBag.ServiceId"
+                        class="form-select">
+                    <option value="">-- Select Service --</option>
+                </select>
+
+                <span asp-validation-for="ServiceId"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back to List
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

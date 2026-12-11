@@ -1,0 +1,115 @@
+@model VeterinerKlinigiRandevuTakip.Models.VeterinarianAvailability
+
+@{
+    ViewData["Title"] = "Add Veterinarian Availability";
+}
+
+<h1>Add Veterinarian Availability</h1>
+<h4>Set Veterinarian Working Hours</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinarianId"
+                       class="form-label">Veterinarian</label>
+
+                <select asp-for="VeterinarianId"
+                        asp-items="ViewBag.VeterinarianId"
+                        class="form-select">
+                    <option value="">-- Select Veterinarian --</option>
+                </select>
+
+                <span asp-validation-for="VeterinarianId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DayOfWeek"
+                       class="form-label">Day of Week</label>
+
+                <select asp-for="DayOfWeek"
+                        asp-items="ViewBag.DaysOfWeek"
+                        class="form-select">
+                    <option value="">-- Select Day --</option>
+                </select>
+
+                <span asp-validation-for="DayOfWeek"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsAvailable"
+                       class="form-check-input"
+                       id="availabilityCheckbox" />
+
+                <label for="availabilityCheckbox"
+                       class="form-check-label">
+                    Veterinarian is available on this day
+                </label>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StartTime"
+                       class="form-label">Start Time</label>
+
+                <input asp-for="StartTime"
+                       type="time"
+                       class="form-control availability-time" />
+
+                <span asp-validation-for="StartTime"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="EndTime"
+                       class="form-label">End Time</label>
+
+                <input asp-for="EndTime"
+                       type="time"
+                       class="form-control availability-time" />
+
+                <span asp-validation-for="EndTime"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-info">
+                Uncheck availability for a day off.
+                Start and end times will be ignored.
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Create
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back to List
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const checkbox = document.getElementById("availabilityCheckbox");
+            const timeInputs = document.querySelectorAll(".availability-time");
+
+            function updateTimeInputs() {
+                timeInputs.forEach(function (input) {
+                    input.disabled = !checkbox.checked;
+                });
+            }
+
+            checkbox.addEventListener("change", updateTimeInputs);
+            updateTimeInputs();
+        });
+    </script>
+}

@@ -1,94 +1,130 @@
 @model VeterinerKlinigiRandevuTakip.Models.Appointment
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Appointment Details";
 }
 
-<h1>Details</h1>
+<h1>Appointment Details</h1>
 
 <div>
-    <h4>Appointment</h4>
+    <h4>Appointment Information</h4>
     <hr />
+
     <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PetId)
+
+        <dt class="col-sm-3">
+            Pet
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PetId)
+        <dd class="col-sm-9">
+            @(Model.Pet?.Name ?? "Unknown")
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Pet)
+
+        <dt class="col-sm-3">
+            Veterinarian
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Pet)
+        <dd class="col-sm-9">
+            @(Model.Veterinarian?.FullName ?? "Unknown")
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.VeterinarianId)
+
+        <dt class="col-sm-3">
+            Service
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.VeterinarianId)
+        <dd class="col-sm-9">
+            @(Model.Service?.Name ?? "Unknown")
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Veterinarian)
+
+        <dt class="col-sm-3">
+            Appointment Date
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Veterinarian)
+        <dd class="col-sm-9">
+            @Model.AppointmentDate.ToString("dd/MM/yyyy")
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ServiceId)
+
+        <dt class="col-sm-3">
+            Appointment Time
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ServiceId)
+        <dd class="col-sm-9">
+            @Model.AppointmentDate.ToString("HH:mm")
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Service)
+
+        <dt class="col-sm-3">
+            Duration
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Service)
+        <dd class="col-sm-9">
+            @Model.DurationMinutes min
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AppointmentDate)
+
+        <dt class="col-sm-3">
+            Price
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AppointmentDate)
+        <dd class="col-sm-9">
+            @Model.Price.ToString("N2")
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DurationMinutes)
+
+        <dt class="col-sm-3">
+            Status
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DurationMinutes)
+        <dd class="col-sm-9">
+
+            @if (Model.Status == "Pending")
+            {
+                <span class="badge bg-warning text-dark">
+                    Pending
+                </span>
+            }
+            else if (Model.Status == "Confirmed")
+            {
+                <span class="badge bg-success">
+                    Confirmed
+                </span>
+            }
+            else if (Model.Status == "Completed")
+            {
+                <span class="badge bg-primary">
+                    Completed
+                </span>
+            }
+            else if (Model.Status == "Cancelled")
+            {
+                <span class="badge bg-secondary">
+                    Cancelled
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-info text-dark">
+                    @Model.Status
+                </span>
+            }
+
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Price)
+
+        <dt class="col-sm-3">
+            Examination Note
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Price)
+        <dd class="col-sm-9">
+            @if (!string.IsNullOrWhiteSpace(Model.ExaminationNote))
+            {
+                @Model.ExaminationNote
+            }
+            else
+            {
+                <span>No examination notes yet.</span>
+            }
         </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ExaminationNote)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ExaminationNote)
-        </dd>
+
     </dl>
 </div>
+
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Edit
+    </a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Back to List
+    </a>
 </div>

@@ -1,95 +1,144 @@
 @model IEnumerable<VeterinerKlinigiRandevuTakip.Models.Appointment>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Appointments";
 }
 
-<h1>Index</h1>
+<h1>Appointments</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">
+        Book New Appointment
+    </a>
 </p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.PetId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Pet)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.VeterinarianId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Veterinarian)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ServiceId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Service)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.AppointmentDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DurationMinutes)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Price)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ExaminationNote)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.PetId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Pet)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.VeterinarianId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Veterinarian)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ServiceId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Service)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.AppointmentDate)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.DurationMinutes)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Price)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Status)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ExaminationNote)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+
+<div class="table-responsive">
+
+    <table class="table table-striped table-bordered align-middle">
+
+        <thead>
+            <tr>
+                <th>Pet</th>
+                <th>Veterinarian</th>
+                <th>Service</th>
+                <th>Date & Time</th>
+                <th>Duration</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8" class="text-center">
+                        No appointments found.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>
+                            @(item.Pet?.Name ?? "Unknown")
+                        </td>
+
+                        <td>
+                            @(item.Veterinarian?.FullName ?? "Unknown")
+                        </td>
+
+                        <td>
+                            @(item.Service?.Name ?? "Unknown")
+                        </td>
+
+                        <td>
+                            @item.AppointmentDate.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>
+                            @item.DurationMinutes min
+                        </td>
+
+                        <td>
+                            @item.Price.ToString("N2")
+                        </td>
+
+                        <td>
+                            @if (item.Status == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+                            }
+                            else if (item.Status == "Confirmed")
+                            {
+                                <span class="badge bg-success">
+                                    Confirmed
+                                </span>
+                            }
+                            else if (item.Status == "Completed")
+                            {
+                                <span class="badge bg-primary">
+                                    Completed
+                                </span>
+                            }
+                            else if (item.Status == "Cancelled")
+                            {
+                                <span class="badge bg-secondary">
+                                    Cancelled
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-info text-dark">
+                                    @item.Status
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+
+                            @if (item.Status == "Pending" ||
+                                 item.Status == "Confirmed")
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id">
+                                    Edit
+                                </a>
+
+                                <span> | </span>
+                            }
+
+                            <a asp-action="Details"
+                               asp-route-id="@item.Id">
+                                Details
+                            </a>
+
+                            @if (item.Status == "Pending" ||
+                                 item.Status == "Confirmed")
+                            {
+                                <span> | </span>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id">
+                                    Cancel
+                                </a>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

@@ -60,14 +60,13 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             string userId,
             int? excludedAppointmentId = null)
         {
-            // These values are calculated by the server.
             ModelState.Remove(nameof(Appointment.DurationMinutes));
             ModelState.Remove(nameof(Appointment.Price));
 
-            bool ownsPet = await _context.Pets
-                .AnyAsync(p =>
-                    p.Id == appointment.PetId &&
-                    p.OwnerId == userId);
+            // 1. Check pet ownership.
+            bool ownsPet = await _context.Pets.AnyAsync(p =>
+                p.Id == appointment.PetId &&
+                p.OwnerId == userId);
 
             if (!ownsPet)
             {
@@ -76,6 +75,7 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                     "Please select one of your own pets.");
             }
 
+            // 2. Check veterinarian.
             var veterinarian = await _context.Veterinarians
                 .FirstOrDefaultAsync(v =>
                     v.Id == appointment.VeterinarianId &&
@@ -88,6 +88,7 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                     "Please select an active veterinarian.");
             }
 
+            // 3. Check service.
             var service = await _context.Services
                 .FirstOrDefaultAsync(s =>
                     s.Id == appointment.ServiceId &&
@@ -101,76 +102,179 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             }
             else
             {
-                appointment.DurationMinutes =
-                    service.DurationMinutes;
-
+                appointment.DurationMinutes = service.DurationMinutes;
                 appointment.Price = service.Price;
             }
 
-            if (veterinarian != null && service != null)
-            {
-                if (veterinarian.ClinicId != service.ClinicId)
-                {
-                    ModelState.AddModelError(
-                        nameof(Appointment.ServiceId),
-                        "The service and veterinarian must belong to the same clinic.");
-                }
+            // 4. Check appointment date.
+            bool isFuture = appointment.AppointmentDate > DateTime.Now;
 
-                bool clinicIsActive = await _context.Clinics
-                    .AnyAsync(c =>
-                        c.Id == service.ClinicId &&
-                        c.IsActive);
-
-                if (!clinicIsActive)
-                {
-                    ModelState.AddModelError(
-                        nameof(Appointment.ServiceId),
-                        "The selected clinic is not active.");
-                }
-            }
-
-            if (appointment.AppointmentDate <= DateTime.Now)
+            if (!isFuture)
             {
                 ModelState.AddModelError(
                     nameof(Appointment.AppointmentDate),
                     "Please select a future appointment date and time.");
             }
 
-            if (veterinarian != null &&
-                service != null &&
-                appointment.AppointmentDate > DateTime.Now &&
-                service.DurationMinutes > 0)
+            if (veterinarian == null || service == null)
+                return;
+
+            // 5. Check clinic relationship.
+            if (veterinarian.ClinicId != service.ClinicId)
             {
-                DateTime start = appointment.AppointmentDate;
+                ModelState.AddModelError(
+                    nameof(Appointment.ServiceId),
+                    "The service and veterinarian must belong to the same clinic.");
 
-                DateTime end = start.AddMinutes(
-                    service.DurationMinutes);
+                return;
+            }
 
-                // Read nearby appointments, then compare time ranges.
-                var existingAppointments = await _context.Appointments
-                    .Where(a =>
-                        a.VeterinarianId == veterinarian.Id &&
-                        a.Id != excludedAppointmentId &&
-                        a.Status != "Cancelled" &&
-                        a.AppointmentDate < end &&
-                        a.AppointmentDate >= start.AddDays(-1))
-                    .Select(a => new
-                    {
-                        a.AppointmentDate,
-                        a.DurationMinutes
-                    })
-                    .ToListAsync();
+            int clinicId = service.ClinicId;
 
-                bool hasConflict = existingAppointments.Any(a =>
-                    a.AppointmentDate.AddMinutes(a.DurationMinutes)
-                    > start);
+            bool clinicIsActive = await _context.Clinics
+                .AnyAsync(c =>
+                    c.Id == clinicId &&
+                    c.IsActive);
 
-                if (hasConflict)
+            if (!clinicIsActive)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.ServiceId),
+                    "The selected clinic is not active.");
+
+                return;
+            }
+
+            // 6. Check veterinarian-service assignment.
+            bool canPerformService = await _context
+                .VeterinarianServices
+                .AnyAsync(vs =>
+                    vs.VeterinarianId == veterinarian.Id &&
+                    vs.ServiceId == service.Id);
+
+            if (!canPerformService)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.ServiceId),
+                    "The selected veterinarian does not provide this service.");
+            }
+
+            if (!isFuture || service.DurationMinutes <= 0)
+                return;
+
+            DateTime start = appointment.AppointmentDate;
+            DateTime end = start.AddMinutes(service.DurationMinutes);
+
+            TimeOnly startTime = TimeOnly.FromDateTime(start);
+            TimeOnly endTime = TimeOnly.FromDateTime(end);
+
+            // 7. Check clinic working hours.
+            var workingHour = await _context.ClinicWorkingHours
+                .AsNoTracking()
+                .FirstOrDefaultAsync(h =>
+                    h.ClinicId == clinicId &&
+                    h.DayOfWeek == start.DayOfWeek);
+
+            if (workingHour == null)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.AppointmentDate),
+                    "No clinic working hours are configured for the selected day.");
+            }
+            else if (workingHour.IsClosed)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.AppointmentDate),
+                    "The clinic is closed on the selected day.");
+            }
+            else
+            {
+                bool outsideClinicHours =
+                    end.Date != start.Date ||
+                    startTime < workingHour.OpeningTime ||
+                    endTime > workingHour.ClosingTime;
+
+                if (outsideClinicHours)
                 {
+                    string opening = workingHour.OpeningTime
+                        .ToString("HH:mm");
+
+                    string closing = workingHour.ClosingTime
+                        .ToString("HH:mm");
+
                     ModelState.AddModelError(
                         nameof(Appointment.AppointmentDate),
-                        "This veterinarian already has an appointment during the selected time.");
+                        $"The appointment must start and finish within clinic working hours ({opening} - {closing}).");
                 }
+            }
+
+            // 8. Check veterinarian availability.
+            var availability = await _context
+                .VeterinarianAvailabilities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a =>
+                    a.VeterinarianId == veterinarian.Id &&
+                    a.DayOfWeek == start.DayOfWeek);
+
+            if (availability == null)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.AppointmentDate),
+                    "No availability is configured for this veterinarian on the selected day.");
+            }
+            else if (!availability.IsAvailable)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.AppointmentDate),
+                    "The veterinarian is unavailable on the selected day.");
+            }
+            else
+            {
+                bool outsideVeterinarianHours =
+                    end.Date != start.Date ||
+                    startTime < availability.StartTime ||
+                    endTime > availability.EndTime;
+
+                if (outsideVeterinarianHours)
+                {
+                    string availableFrom = availability.StartTime
+                        .ToString("HH:mm");
+
+                    string availableUntil = availability.EndTime
+                        .ToString("HH:mm");
+
+                    ModelState.AddModelError(
+                        nameof(Appointment.AppointmentDate),
+                        $"The appointment must start and finish within veterinarian availability ({availableFrom} - {availableUntil}).");
+                }
+            }
+
+            // 9. Check overlapping appointments.
+            var existingAppointments = await _context.Appointments
+                .AsNoTracking()
+                .Where(a =>
+                    a.VeterinarianId == veterinarian.Id &&
+                    (!excludedAppointmentId.HasValue ||
+                     a.Id != excludedAppointmentId.Value) &&
+                    a.Status != "Cancelled" &&
+                    a.AppointmentDate < end &&
+                    a.AppointmentDate >= start.AddDays(-1))
+                .Select(a => new
+                {
+                    a.AppointmentDate,
+                    a.DurationMinutes
+                })
+                .ToListAsync();
+
+            bool hasConflict = existingAppointments.Any(a =>
+                a.AppointmentDate.AddMinutes(a.DurationMinutes)
+                > start);
+
+            if (hasConflict)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.AppointmentDate),
+                    "This veterinarian already has an appointment during the selected time.");
             }
         }
 
@@ -186,8 +290,9 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                 .Include(a => a.Pet)
                 .Include(a => a.Veterinarian)
                 .Include(a => a.Service)
-                .Where(a => a.Pet != null &&
-                            a.Pet.OwnerId == userId)
+                .Where(a =>
+                    a.Pet != null &&
+                    a.Pet.OwnerId == userId)
                 .OrderByDescending(a => a.AppointmentDate)
                 .AsNoTracking()
                 .ToListAsync();
@@ -339,21 +444,28 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             }
 
             await ValidateBookingAsync(
-                appointment, userId, existingAppointment.Id);
+                appointment,
+                userId,
+                existingAppointment.Id);
 
             if (ModelState.IsValid)
             {
                 existingAppointment.PetId = appointment.PetId;
+
                 existingAppointment.VeterinarianId =
                     appointment.VeterinarianId;
-                existingAppointment.ServiceId = appointment.ServiceId;
+
+                existingAppointment.ServiceId =
+                    appointment.ServiceId;
+
                 existingAppointment.AppointmentDate =
                     appointment.AppointmentDate;
+
                 existingAppointment.DurationMinutes =
                     appointment.DurationMinutes;
+
                 existingAppointment.Price = appointment.Price;
 
-                // Status and ExaminationNote are not user-editable.
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
@@ -369,6 +481,7 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
         }
 
         // GET: Appointments/Delete/5
+        // Used to display the cancellation page.
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -396,6 +509,7 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
         }
 
         // POST: Appointments/Delete/5
+        // Cancel without deleting the record.
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int? id)
@@ -418,7 +532,15 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             if (appointment == null)
                 return NotFound();
 
-            _context.Appointments.Remove(appointment);
+            if (appointment.Status != "Pending" &&
+                appointment.Status != "Confirmed")
+            {
+                return BadRequest(
+                    "Only pending or confirmed appointments can be cancelled.");
+            }
+
+            appointment.Status = "Cancelled";
+
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));

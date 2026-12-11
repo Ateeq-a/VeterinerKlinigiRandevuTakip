@@ -1,0 +1,30 @@
+@model VeterinerKlinigiRandevuTakip.Models.VeterinarianService
+
+@{
+    ViewData["Title"] = "Assignment Details";
+}
+
+<h1>Assignment Details</h1>
+<h4>Veterinarian Service Information</h4>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Veterinarian</dt>
+    <dd class="col-sm-9">
+        @(Model.Veterinarian?.FullName ?? "Unknown")
+    </dd>
+
+    <dt class="col-sm-3">Service</dt>
+    <dd class="col-sm-9">
+        @(Model.Service?.Name ?? "Unknown")
+    </dd>
+</dl>
+
+<div>
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">Edit</a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">Back to List</a>
+</div>

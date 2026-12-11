@@ -1,0 +1,89 @@
+@model VeterinerKlinigiRandevuTakip.Models.ClinicWorkingHour
+
+@{
+    ViewData["Title"] = "Working Hours Details";
+}
+
+<h1>Working Hours Details</h1>
+
+<div>
+    <h4>Clinic Working Hours Information</h4>
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">
+            Clinic
+        </dt>
+        <dd class="col-sm-9">
+            @(Model.Clinic?.Name ?? "Unknown Clinic")
+        </dd>
+
+        <dt class="col-sm-3">
+            Day of Week
+        </dt>
+        <dd class="col-sm-9">
+            @Model.DayOfWeek
+        </dd>
+
+        <dt class="col-sm-3">
+            Opening Time
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.IsClosed)
+            {
+                <span>Not applicable</span>
+            }
+            else
+            {
+                @Model.OpeningTime.ToString("HH:mm")
+            }
+        </dd>
+
+        <dt class="col-sm-3">
+            Closing Time
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.IsClosed)
+            {
+                <span>Not applicable</span>
+            }
+            else
+            {
+                @Model.ClosingTime.ToString("HH:mm")
+            }
+        </dd>
+
+        <dt class="col-sm-3">
+            Status
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.IsClosed)
+            {
+                <span class="badge bg-danger">
+                    Closed
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-success">
+                    Open
+                </span>
+            }
+        </dd>
+
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Edit
+    </a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Back to List
+    </a>
+</div>

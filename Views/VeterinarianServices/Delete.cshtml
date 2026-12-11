@@ -1,0 +1,41 @@
+@model VeterinerKlinigiRandevuTakip.Models.VeterinarianService
+
+@{
+    ViewData["Title"] = "Delete Service Assignment";
+}
+
+<h1>Delete Service Assignment</h1>
+<h4>Are you sure you want to remove this assignment?</h4>
+<hr />
+
+<div class="alert alert-warning">
+    This will remove the connection between the
+    veterinarian and the service.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Veterinarian</dt>
+    <dd class="col-sm-9">
+        @(Model.Veterinarian?.FullName ?? "Unknown")
+    </dd>
+
+    <dt class="col-sm-3">Service</dt>
+    <dd class="col-sm-9">
+        @(Model.Service?.Name ?? "Unknown")
+    </dd>
+</dl>
+
+<form asp-action="Delete"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Delete Assignment
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Back to List
+    </a>
+</form>

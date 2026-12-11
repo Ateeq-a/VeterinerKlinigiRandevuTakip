@@ -1,0 +1,100 @@
+@model VeterinerKlinigiRandevuTakip.Models.ClinicWorkingHour
+
+@{
+    ViewData["Title"] = "Delete Working Hours";
+}
+
+<h1>Delete Working Hours</h1>
+
+<h4>Are you sure you want to delete these working hours?</h4>
+<hr />
+
+<div class="alert alert-warning">
+    This action will permanently delete this
+    working hours record.
+</div>
+
+<div>
+    <h4>Clinic Working Hours Information</h4>
+
+    <dl class="row">
+
+        <dt class="col-sm-3">
+            Clinic
+        </dt>
+        <dd class="col-sm-9">
+            @(Model.Clinic?.Name ?? "Unknown Clinic")
+        </dd>
+
+        <dt class="col-sm-3">
+            Day of Week
+        </dt>
+        <dd class="col-sm-9">
+            @Model.DayOfWeek
+        </dd>
+
+        <dt class="col-sm-3">
+            Opening Time
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.IsClosed)
+            {
+                <span>Not applicable</span>
+            }
+            else
+            {
+                @Model.OpeningTime.ToString("HH:mm")
+            }
+        </dd>
+
+        <dt class="col-sm-3">
+            Closing Time
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.IsClosed)
+            {
+                <span>Not applicable</span>
+            }
+            else
+            {
+                @Model.ClosingTime.ToString("HH:mm")
+            }
+        </dd>
+
+        <dt class="col-sm-3">
+            Status
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.IsClosed)
+            {
+                <span class="badge bg-danger">
+                    Closed
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-success">
+                    Open
+                </span>
+            }
+        </dd>
+
+    </dl>
+</div>
+
+<form asp-action="Delete"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Delete
+    </button>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Back to List
+    </a>
+
+</form>

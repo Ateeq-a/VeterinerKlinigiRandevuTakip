@@ -1,0 +1,106 @@
+@model VeterinerKlinigiRandevuTakip.Models.ClinicWorkingHour
+
+@{
+    ViewData["Title"] = "Create Working Hours";
+}
+
+<h1>Create Working Hours</h1>
+
+<h4>Add Clinic Working Hours</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="ClinicId"
+                       class="form-label">Clinic</label>
+
+                <select asp-for="ClinicId"
+                        asp-items="ViewBag.ClinicId"
+                        class="form-select">
+                    <option value="">-- Select Clinic --</option>
+                </select>
+
+                <span asp-validation-for="ClinicId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DayOfWeek"
+                       class="form-label">Day of Week</label>
+
+                <select asp-for="DayOfWeek"
+                        asp-items="ViewBag.DaysOfWeek"
+                        class="form-select">
+                    <option value="">-- Select Day --</option>
+                </select>
+
+                <span asp-validation-for="DayOfWeek"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="OpeningTime"
+                       class="form-label">Opening Time</label>
+
+                <input asp-for="OpeningTime"
+                       type="time"
+                       class="form-control" />
+
+                <span asp-validation-for="OpeningTime"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ClosingTime"
+                       class="form-label">Closing Time</label>
+
+                <input asp-for="ClosingTime"
+                       type="time"
+                       class="form-control" />
+
+                <span asp-validation-for="ClosingTime"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsClosed"
+                       class="form-check-input" />
+
+                <label asp-for="IsClosed"
+                       class="form-check-label">
+                    Clinic is closed on this day
+                </label>
+            </div>
+
+            <div class="alert alert-info">
+                If the clinic is closed on the selected day,
+                check "Clinic is closed on this day".
+                Opening and closing times will be ignored.
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Create
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Back to List
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
