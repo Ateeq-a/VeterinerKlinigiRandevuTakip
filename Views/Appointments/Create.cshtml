@@ -1,0 +1,103 @@
+@model VeterinerKlinigiRandevuTakip.Models.Appointment
+
+@{
+    ViewData["Title"] = "Create Appointment";
+}
+
+<h1>Create Appointment</h1>
+
+<h4>Book a Veterinary Appointment</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="PetId"
+                       class="form-label">Pet</label>
+
+                <select asp-for="PetId"
+                        asp-items="ViewBag.PetId"
+                        class="form-select">
+                    <option value="">-- Select Pet --</option>
+                </select>
+
+                <span asp-validation-for="PetId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinarianId"
+                       class="form-label">Veterinarian</label>
+
+                <select asp-for="VeterinarianId"
+                        asp-items="ViewBag.VeterinarianId"
+                        class="form-select">
+                    <option value="">
+                        -- Select Veterinarian --
+                    </option>
+                </select>
+
+                <span asp-validation-for="VeterinarianId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ServiceId"
+                       class="form-label">Service</label>
+
+                <select asp-for="ServiceId"
+                        asp-items="ViewBag.ServiceId"
+                        class="form-select">
+                    <option value="">-- Select Service --</option>
+                </select>
+
+                <span asp-validation-for="ServiceId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AppointmentDate"
+                       class="form-label">
+                    Appointment Date and Time
+                </label>
+
+                <input asp-for="AppointmentDate"
+                       type="datetime-local"
+                       class="form-control" />
+
+                <span asp-validation-for="AppointmentDate"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-info">
+                The appointment duration and price will be
+                calculated automatically based on the
+                selected service.
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Book Appointment
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Back to List
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

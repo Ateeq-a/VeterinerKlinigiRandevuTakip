@@ -1,0 +1,78 @@
+@model VeterinerKlinigiRandevuTakip.Models.Service
+
+@{
+    ViewData["Title"] = "Service Details";
+}
+
+<h1>Service Details</h1>
+
+<div>
+    <h4>Service Information</h4>
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">
+            Name
+        </dt>
+        <dd class="col-sm-9">
+            @Model.Name
+        </dd>
+
+        <dt class="col-sm-3">
+            Description
+        </dt>
+        <dd class="col-sm-9">
+            @Model.Description
+        </dd>
+
+        <dt class="col-sm-3">
+            Duration
+        </dt>
+        <dd class="col-sm-9">
+            @Model.DurationMinutes min
+        </dd>
+
+        <dt class="col-sm-3">
+            Price
+        </dt>
+        <dd class="col-sm-9">
+            @Model.Price.ToString("N2")
+        </dd>
+
+        <dt class="col-sm-3">
+            Clinic
+        </dt>
+        <dd class="col-sm-9">
+            @(Model.Clinic?.Name ?? "Not assigned")
+        </dd>
+
+        <dt class="col-sm-3">
+            Status
+        </dt>
+        <dd class="col-sm-9">
+            @if (Model.IsActive)
+            {
+                <span class="badge bg-success">Active</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Inactive</span>
+            }
+        </dd>
+
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Edit
+    </a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Back to List
+    </a>
+</div>
