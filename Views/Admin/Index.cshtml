@@ -1,0 +1,170 @@
+﻿@model IEnumerable<VeterinerKlinigiRandevuTakip.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+
+    <h1>Admin Dashboard</h1>
+
+    <p class="text-muted">
+        Veterinary Clinic Management System
+    </p>
+
+    <hr />
+
+    <h3 class="mb-3">System Overview</h3>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Clinics</h5>
+                    <h2>@ViewBag.ClinicCount</h2>
+                    <a asp-controller="Clinics"
+                       asp-action="Index"
+                       class="btn btn-outline-primary btn-sm">
+                        Manage Clinics
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Veterinarians</h5>
+                    <h2>@ViewBag.VeterinarianCount</h2>
+                    <a asp-controller="Veterinarians"
+                       asp-action="Index"
+                       class="btn btn-outline-primary btn-sm">
+                        View Veterinarians
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Services</h5>
+                    <h2>@ViewBag.ServiceCount</h2>
+                    <a asp-controller="Services"
+                       asp-action="Index"
+                       class="btn btn-outline-primary btn-sm">
+                        View Services
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Registered Pets</h5>
+                    <h2>@ViewBag.PetCount</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Total Appointments</h5>
+                    <h2>@ViewBag.AppointmentCount</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-warning shadow-sm">
+                <div class="card-body">
+                    <h5>Pending Appointments</h5>
+                    <h2>@ViewBag.PendingCount</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h3>Recent Appointments</h3>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Pet</th>
+                    <th>Veterinarian</th>
+                    <th>Service</th>
+                    <th>Date &amp; Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                @if (Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @(item.Pet?.Name ?? "Unknown")
+                            </td>
+
+                            <td>
+                                @(item.Veterinarian?.FullName ?? "Unknown")
+                            </td>
+
+                            <td>
+                                @(item.Service?.Name ?? "Unknown")
+                            </td>
+
+                            <td>
+                                @item.AppointmentDate.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
+                            <td>
+                                @if (item.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+                                }
+                                else if (item.Status == "Cancelled")
+                                {
+                                    <span class="badge bg-secondary">
+                                        Cancelled
+                                    </span>
+                                }
+                                else if (item.Status == "Confirmed")
+                                {
+                                    <span class="badge bg-success">
+                                        Confirmed
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">
+                                        @item.Status
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            No appointments found.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    </div>
+
+</div>

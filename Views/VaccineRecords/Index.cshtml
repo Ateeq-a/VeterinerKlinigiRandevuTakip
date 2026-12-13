@@ -1,0 +1,106 @@
+@model IEnumerable<VeterinerKlinigiRandevuTakip.Models.VaccineRecord>
+
+@{
+    ViewData["Title"] = "Vaccine Records";
+}
+
+<h1>Vaccine Records</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Add Vaccine Record
+    </a>
+</p>
+
+<div class="table-responsive">
+
+    <table class="table table-striped table-bordered align-middle">
+
+        <thead>
+            <tr>
+                <th>Pet</th>
+                <th>Vaccine</th>
+                <th>Date Administered</th>
+                <th>Next Dose Date</th>
+                <th>Next Dose Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-center">
+                        No vaccine records found.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @(item.Pet?.Name ?? "Unknown")
+                        </td>
+
+                        <td>
+                            @item.VaccineName
+                        </td>
+
+                        <td>
+                            @item.DateAdministered.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            @item.NextDoseDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            @if (item.NextDoseDate.Date < DateTime.Today)
+                            {
+                                <span class="badge bg-danger">
+                                    Overdue
+                                </span>
+                            }
+                            else if (item.NextDoseDate.Date == DateTime.Today)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Due Today
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Scheduled
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Edit"
+                               asp-route-id="@item.Id">
+                                Edit
+                            </a>
+                            |
+                            <a asp-action="Details"
+                               asp-route-id="@item.Id">
+                                Details
+                            </a>
+                            |
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Id">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+
+        </tbody>
+
+    </table>
+
+</div>

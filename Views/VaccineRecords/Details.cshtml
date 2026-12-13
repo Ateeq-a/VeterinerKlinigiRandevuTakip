@@ -1,0 +1,83 @@
+@model VeterinerKlinigiRandevuTakip.Models.VaccineRecord
+
+@{
+    ViewData["Title"] = "Vaccine Record Details";
+}
+
+<h1>Vaccine Record Details</h1>
+
+<div>
+    <h4>Vaccination Information</h4>
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-3">
+            Pet
+        </dt>
+        <dd class="col-sm-9">
+            @(Model.Pet?.Name ?? "Unknown")
+        </dd>
+
+        <dt class="col-sm-3">
+            Vaccine Name
+        </dt>
+        <dd class="col-sm-9">
+            @Model.VaccineName
+        </dd>
+
+        <dt class="col-sm-3">
+            Date Administered
+        </dt>
+        <dd class="col-sm-9">
+            @Model.DateAdministered.ToString("dd/MM/yyyy")
+        </dd>
+
+        <dt class="col-sm-3">
+            Next Dose Date
+        </dt>
+        <dd class="col-sm-9">
+            @Model.NextDoseDate.ToString("dd/MM/yyyy")
+        </dd>
+
+        <dt class="col-sm-3">
+            Next Dose Status
+        </dt>
+        <dd class="col-sm-9">
+
+            @if (Model.NextDoseDate.Date < DateTime.Today)
+            {
+                <span class="badge bg-danger">
+                    Overdue
+                </span>
+            }
+            else if (Model.NextDoseDate.Date == DateTime.Today)
+            {
+                <span class="badge bg-warning text-dark">
+                    Due Today
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-success">
+                    Scheduled
+                </span>
+            }
+
+        </dd>
+
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Edit
+    </a>
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Back to List
+    </a>
+</div>

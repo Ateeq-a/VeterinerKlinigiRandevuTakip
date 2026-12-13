@@ -1,0 +1,96 @@
+@model VeterinerKlinigiRandevuTakip.Models.VaccineRecord
+
+@{
+    ViewData["Title"] = "Add Vaccine Record";
+}
+
+<h1>Add Vaccine Record</h1>
+
+<h4>Record a Pet Vaccination</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="PetId"
+                       class="form-label">Pet</label>
+
+                <select asp-for="PetId"
+                        asp-items="ViewBag.PetId"
+                        class="form-select">
+                    <option value="">-- Select Pet --</option>
+                </select>
+
+                <span asp-validation-for="PetId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VaccineName"
+                       class="form-label">Vaccine Name</label>
+
+                <input asp-for="VaccineName"
+                       class="form-control"
+                       placeholder="Enter vaccine name" />
+
+                <span asp-validation-for="VaccineName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DateAdministered"
+                       class="form-label">
+                    Date Administered
+                </label>
+
+                <input asp-for="DateAdministered"
+                       asp-format="{0:yyyy-MM-dd}"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="DateAdministered"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NextDoseDate"
+                       class="form-label">
+                    Next Dose Date
+                </label>
+
+                <input asp-for="NextDoseDate"
+                       asp-format="{0:yyyy-MM-dd}"
+                       type="date"
+                       class="form-control" />
+
+                <span asp-validation-for="NextDoseDate"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="alert alert-info">
+                The next dose date must be later than
+                the date administered.
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Vaccine Record
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back to List
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

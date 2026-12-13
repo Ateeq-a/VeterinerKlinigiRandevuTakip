@@ -1,9 +1,11 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigiRandevuTakip.Models;
 using VeterinerKlinigiRandevuTakip.Data;
 
+[Authorize(Roles = "Admin")]
 public class ClinicsController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -14,7 +16,7 @@ public class ClinicsController : Controller
     }
 
     // GET: CLINICS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.Clinics.ToListAsync());
     }
@@ -29,6 +31,7 @@ public class ClinicsController : Controller
 
         var clinic = await _context.Clinics
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (clinic == null)
         {
             return NotFound();
@@ -44,18 +47,20 @@ public class ClinicsController : Controller
     }
 
     // POST: CLINICS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Name,Address,PhoneNumber,Email,IsActive")] Clinic clinic)
+    public async Task<IActionResult> Create(
+        [Bind("Id,Name,Address,PhoneNumber,Email,IsActive")]
+        Clinic clinic)
     {
         if (ModelState.IsValid)
         {
             _context.Add(clinic);
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
+
         return View(clinic);
     }
 
@@ -68,19 +73,22 @@ public class ClinicsController : Controller
         }
 
         var clinic = await _context.Clinics.FindAsync(id);
+
         if (clinic == null)
         {
             return NotFound();
         }
+
         return View(clinic);
     }
 
     // POST: CLINICS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Address,PhoneNumber,Email,IsActive")] Clinic clinic)
+    public async Task<IActionResult> Edit(
+        int? id,
+        [Bind("Id,Name,Address,PhoneNumber,Email,IsActive")]
+        Clinic clinic)
     {
         if (id != clinic.Id)
         {
@@ -105,8 +113,10 @@ public class ClinicsController : Controller
                     throw;
                 }
             }
+
             return RedirectToAction(nameof(Index));
         }
+
         return View(clinic);
     }
 
@@ -120,6 +130,7 @@ public class ClinicsController : Controller
 
         var clinic = await _context.Clinics
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (clinic == null)
         {
             return NotFound();
@@ -134,12 +145,14 @@ public class ClinicsController : Controller
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var clinic = await _context.Clinics.FindAsync(id);
+
         if (clinic != null)
         {
             _context.Clinics.Remove(clinic);
         }
 
         await _context.SaveChangesAsync();
+
         return RedirectToAction(nameof(Index));
     }
 
