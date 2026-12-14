@@ -8,7 +8,7 @@ using VeterinerKlinigiRandevuTakip.Models;
 
 namespace VeterinerKlinigiRandevuTakip.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class VeterinarianAvailabilitiesController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -246,7 +246,7 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             return View(availability);
         }
 
-        // POST: VeterinarianAvailabilities/Delete/5
+        // POST: VeterinarianAvailabilities/Delete
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int? id)

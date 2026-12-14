@@ -8,7 +8,7 @@ using VeterinerKlinigiRandevuTakip.Models;
 
 namespace VeterinerKlinigiRandevuTakip.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class ClinicWorkingHoursController : Controller
     {
         private readonly ApplicationDbContext _context;

@@ -1,8 +1,12 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace VeterinerKlinigiRandevuTakip.Models
 {
+    [Index(nameof(IdentityUserId), IsUnique = true)]
     public class Veterinarian
     {
         public int Id { get; set; }
@@ -28,5 +32,12 @@ namespace VeterinerKlinigiRandevuTakip.Models
         public Clinic? Clinic { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        // Link veterinarian to ASP.NET Identity account
+        [StringLength(450)]
+        public string? IdentityUserId { get; set; }
+
+        [ForeignKey(nameof(IdentityUserId))]
+        public IdentityUser? IdentityUser { get; set; }
     }
 }

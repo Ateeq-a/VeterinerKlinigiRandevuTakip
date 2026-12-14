@@ -17,7 +17,7 @@ namespace VeterinerKlinigiRandevuTakip.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -466,6 +466,10 @@ namespace VeterinerKlinigiRandevuTakip.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("IdentityUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -481,6 +485,10 @@ namespace VeterinerKlinigiRandevuTakip.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClinicId");
+
+                    b.HasIndex("IdentityUserId")
+                        .IsUnique()
+                        .HasFilter("[IdentityUserId] IS NOT NULL");
 
                     b.ToTable("Veterinarians");
                 });
@@ -669,7 +677,13 @@ namespace VeterinerKlinigiRandevuTakip.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "IdentityUser")
+                        .WithMany()
+                        .HasForeignKey("IdentityUserId");
+
                     b.Navigation("Clinic");
+
+                    b.Navigation("IdentityUser");
                 });
 
             modelBuilder.Entity("VeterinerKlinigiRandevuTakip.Models.VeterinarianAvailability", b =>
