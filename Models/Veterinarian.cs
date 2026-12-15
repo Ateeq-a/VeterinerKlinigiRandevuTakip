@@ -1,8 +1,8 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VeterinerKlinigiRandevuTakip.Data;
 
 namespace VeterinerKlinigiRandevuTakip.Models
 {
@@ -38,6 +38,6 @@ namespace VeterinerKlinigiRandevuTakip.Models
         public string? IdentityUserId { get; set; }
 
         [ForeignKey(nameof(IdentityUserId))]
-        public IdentityUser? IdentityUser { get; set; }
+        public ApplicationUser? IdentityUser { get; set; }
     }
 }

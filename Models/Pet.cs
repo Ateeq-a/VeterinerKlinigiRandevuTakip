@@ -1,6 +1,6 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Identity;
+using VeterinerKlinigiRandevuTakip.Data;
 
 namespace VeterinerKlinigiRandevuTakip.Models
 {
@@ -32,6 +32,6 @@ namespace VeterinerKlinigiRandevuTakip.Models
         [Required]
         public string OwnerId { get; set; } = string.Empty;
 
-        public IdentityUser? Owner { get; set; }
+        public ApplicationUser? Owner { get; set; }
     }
 }
