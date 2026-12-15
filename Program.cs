@@ -1,5 +1,7 @@
 
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Server;
@@ -10,34 +12,17 @@ using VeterinerKlinigiRandevuTakip.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// CORS for MCP Browser Client
+// CORS for MCP Inspector
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("McpBrowserClient", policy =>
+    options.AddPolicy("McpInspector", policy =>
     {
         policy
             .WithOrigins(
                 "http://127.0.0.1:6274",
                 "http://localhost:6274")
-            .WithMethods("POST", "GET", "DELETE")
-            .WithHeaders(
-                "Content-Type",
-                "Authorization",
-                "MCP-Protocol-Version",
-                "Mcp-Session-Id",
-                "Last-Event-ID")
-            .WithExposedHeaders("Mcp-Session-Id");
-    });
-
-    options.AddPolicy("McpInspector", policy =>
-    {
-        policy.WithOrigins("http://127.0.0.1:6274")
-            .WithMethods("GET", "POST", "DELETE")
-            .WithHeaders(
-                "Content-Type",
-                "Authorization",
-                "MCP-Protocol-Version",
-                "Mcp-Session-Id")
+            .AllowAnyMethod()
+            .AllowAnyHeader()
             .WithExposedHeaders("Mcp-Session-Id");
     });
 });
@@ -61,7 +46,6 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.AddAuthorization();
 
-// HTTP Context Accessor
 builder.Services.AddHttpContextAccessor();
 
 // MVC
@@ -132,13 +116,89 @@ app.UseRouting();
 app.UseCors();
 
 app.UseAuthentication();
+
+// MCP API Key Authentication
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/mcp"))
+    {
+        var expectedToken = app.Configuration["Mcp:ApiKey"];
+        var configuredEmail = app.Configuration["Mcp:UserEmail"];
+
+        var authorizationHeader =
+            context.Request.Headers["Authorization"].ToString();
+
+        if (string.IsNullOrWhiteSpace(expectedToken) ||
+            !string.Equals(
+                authorizationHeader,
+                $"Bearer {expectedToken}",
+                StringComparison.Ordinal))
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status401Unauthorized;
+
+            await context.Response.WriteAsync(
+                "Unauthorized: Missing or invalid MCP API key.");
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(configuredEmail))
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status500InternalServerError;
+
+            await context.Response.WriteAsync(
+                "MCP user email is not configured.");
+
+            return;
+        }
+
+        var userManager = context.RequestServices
+            .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var user = await userManager.FindByEmailAsync(
+            configuredEmail);
+
+        if (user == null)
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status500InternalServerError;
+
+            await context.Response.WriteAsync(
+                "Configured MCP user was not found.");
+
+            return;
+        }
+
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id),
+            new Claim(
+                ClaimTypes.Name,
+                user.UserName ?? user.Email ?? user.Id),
+            new Claim(
+                ClaimTypes.Email,
+                user.Email ?? configuredEmail)
+        };
+
+        var identity = new ClaimsIdentity(
+            claims,
+            "McpApiKey");
+
+        context.User = new ClaimsPrincipal(identity);
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 
 // MCP Endpoint
 var mcpEndpoint = app.MapMcp("/mcp")
     .RequireCors("McpInspector");
 
-// Require authentication outside Development
+// Require authorization outside Development
 if (!app.Environment.IsDevelopment())
 {
     mcpEndpoint.RequireAuthorization();
