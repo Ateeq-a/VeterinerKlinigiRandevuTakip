@@ -4,86 +4,77 @@
     ViewData["Title"] = "Working Hours Details";
 }
 
-<h1>Working Hours Details</h1>
+<div class="container management-page crud-page">
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Working Hours Details</h1>
+            <p>Review the clinic's weekly schedule.</p>
+        </div>
+    </div>
 
-<div>
-    <h4>Clinic Working Hours Information</h4>
-    <hr />
+    <div class="management-table-card crud-card">
+        <div class="crud-card-heading">
+            <h2>Schedule Information</h2>
+        </div>
 
-    <dl class="row">
+        <dl class="crud-details">
+            <div class="crud-detail-row">
+                <dt>Clinic</dt>
+                <dd>@(Model.Clinic?.Name ?? "Unknown Clinic")</dd>
+            </div>
 
-        <dt class="col-sm-3">
-            Clinic
-        </dt>
-        <dd class="col-sm-9">
-            @(Model.Clinic?.Name ?? "Unknown Clinic")
-        </dd>
+            <div class="crud-detail-row">
+                <dt>Day of Week</dt>
+                <dd>@Model.DayOfWeek</dd>
+            </div>
 
-        <dt class="col-sm-3">
-            Day of Week
-        </dt>
-        <dd class="col-sm-9">
-            @Model.DayOfWeek
-        </dd>
+            <div class="crud-detail-row">
+                <dt>Opening Time</dt>
+                <dd>
+                    @if (Model.IsClosed)
+                    {
+                        <span>Not applicable</span>
+                    }
+                    else
+                    {
+                        @Model.OpeningTime.ToString("HH:mm")
+                    }
+                </dd>
+            </div>
 
-        <dt class="col-sm-3">
-            Opening Time
-        </dt>
-        <dd class="col-sm-9">
-            @if (Model.IsClosed)
-            {
-                <span>Not applicable</span>
-            }
-            else
-            {
-                @Model.OpeningTime.ToString("HH:mm")
-            }
-        </dd>
+            <div class="crud-detail-row">
+                <dt>Closing Time</dt>
+                <dd>
+                    @if (Model.IsClosed)
+                    {
+                        <span>Not applicable</span>
+                    }
+                    else
+                    {
+                        @Model.ClosingTime.ToString("HH:mm")
+                    }
+                </dd>
+            </div>
 
-        <dt class="col-sm-3">
-            Closing Time
-        </dt>
-        <dd class="col-sm-9">
-            @if (Model.IsClosed)
-            {
-                <span>Not applicable</span>
-            }
-            else
-            {
-                @Model.ClosingTime.ToString("HH:mm")
-            }
-        </dd>
+            <div class="crud-detail-row">
+                <dt>Status</dt>
+                <dd>
+                    @if (Model.IsClosed)
+                    {
+                        <span class="management-status inactive">Closed</span>
+                    }
+                    else
+                    {
+                        <span class="management-status active">Open</span>
+                    }
+                </dd>
+            </div>
+        </dl>
 
-        <dt class="col-sm-3">
-            Status
-        </dt>
-        <dd class="col-sm-9">
-            @if (Model.IsClosed)
-            {
-                <span class="badge bg-danger">
-                    Closed
-                </span>
-            }
-            else
-            {
-                <span class="badge bg-success">
-                    Open
-                </span>
-            }
-        </dd>
-
-    </dl>
-</div>
-
-<div>
-    <a asp-action="Edit"
-       asp-route-id="@Model.Id"
-       class="btn btn-primary">
-        Edit
-    </a>
-
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Back to List
-    </a>
+        <div class="crud-actions">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Edit</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        </div>
+    </div>
 </div>

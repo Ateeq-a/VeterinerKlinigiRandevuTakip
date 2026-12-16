@@ -2,61 +2,168 @@
 
 @{
     ViewData["Title"] = "Veterinarian Services";
+
+    var assignments = Model.ToList();
+
+    var totalAssignments = assignments.Count;
+
+    var activeAssignments = assignments.Count(x =>
+        x.Veterinarian?.IsActive == true &&
+        x.Service?.IsActive == true);
+
+    var inactiveAssignments = totalAssignments - activeAssignments;
 }
 
-<h1>Veterinarian Services</h1>
+<div class="container management-page">
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">
-        Assign New Service
-    </a>
-</p>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Veterinarian Services</h1>
+            <p>Manage services assigned to veterinarians.</p>
+        </div>
 
-<div class="table-responsive">
-    <table class="table table-striped table-bordered align-middle">
-        <thead>
-            <tr>
-                <th>Veterinarian</th>
-                <th>Service</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        <a asp-action="Create"
+           class="btn btn-success management-create">
+            + Assign New Service
+        </a>
+    </div>
 
-        <tbody>
-            @if (!Model.Any())
-            {
-                <tr>
-                    <td colspan="3" class="text-center">
-                        No veterinarian-service assignments found.
-                    </td>
-                </tr>
-            }
-            else
-            {
-                @foreach (var item in Model)
-                {
+    <div class="management-summary">
+
+        <div>
+            <span>Total Assignments</span>
+            <h3>@totalAssignments</h3>
+        </div>
+
+        <div>
+            <span>Active Assignments</span>
+            <h3>@activeAssignments</h3>
+        </div>
+
+        <div>
+            <span>Inactive Assignments</span>
+            <h3>@inactiveAssignments</h3>
+        </div>
+
+    </div>
+
+    <div class="management-table-card">
+
+        <div class="management-table-heading">
+            <div>
+                <h3>All Service Assignments</h3>
+                <p>Veterinarian profiles and their assigned services.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table management-table align-middle">
+
+                <thead>
                     <tr>
-                        <td>
-                            @(item.Veterinarian?.FullName ?? "Unknown")
-                        </td>
-
-                        <td>
-                            @(item.Service?.Name ?? "Unknown")
-                        </td>
-
-                        <td>
-                            <a asp-action="Edit"
-                               asp-route-id="@item.Id">Edit</a>
-                            |
-                            <a asp-action="Details"
-                               asp-route-id="@item.Id">Details</a>
-                            |
-                            <a asp-action="Delete"
-                               asp-route-id="@item.Id">Delete</a>
-                        </td>
+                        <th>Veterinarian</th>
+                        <th>Specialization</th>
+                        <th>Service</th>
+                        <th>Duration</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
-                }
-            }
-        </tbody>
-    </table>
+                </thead>
+
+                <tbody>
+
+                    @if (!assignments.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="management-empty">
+                                No veterinarian-service assignments found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in assignments)
+                        {
+                            <tr>
+
+                                <td>
+                                    <strong class="management-name">
+                                        @(item.Veterinarian?.FullName ?? "Unknown")
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @(item.Veterinarian?.Specialization ?? "Not provided")
+                                </td>
+
+                                <td>
+                                    @(item.Service?.Name ?? "Unknown")
+                                </td>
+
+                                <td>
+                                    @(item.Service == null
+                                        ? "Not available"
+                                        : $"{item.Service.DurationMinutes} min")
+                                </td>
+
+                                <td>
+                                    @(item.Service == null
+                                        ? "Not available"
+                                        : item.Service.Price.ToString("N2"))
+                                </td>
+
+                                <td>
+                                    @if (item.Veterinarian?.IsActive == true &&
+                                         item.Service?.IsActive == true)
+                                    {
+                                        <span class="management-status active">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="management-status inactive">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="management-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="action-link view">
+                                            Details
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="action-link edit">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="action-link delete">
+                                            Delete
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
 </div>

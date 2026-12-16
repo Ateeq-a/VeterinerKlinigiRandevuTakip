@@ -1,109 +1,81 @@
 @model VeterinerKlinigiRandevuTakip.Models.ClinicWorkingHour
 
 @{
-    ViewData["Title"] = "Edit Working Hours";
+    ViewData["Title"] = "Edit Clinic Working Hours";
 }
 
-<h1>Edit Working Hours</h1>
+<div class="container management-page crud-page">
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Edit Clinic Working Hours</h1>
+            <p>Update the clinic's weekly working schedule.</p>
+        </div>
+    </div>
 
-<h4>Update Clinic Working Hours</h4>
-<hr />
+    <div class="management-table-card crud-card">
+        <div class="crud-card-heading">
+            <h2>Working Hours Information</h2>
+            <p>Modify the schedule and save your changes.</p>
+        </div>
 
-<div class="row">
-    <div class="col-md-6">
-
-        <form asp-action="Edit"
-              asp-route-id="@Model.Id"
-              method="post">
-
-            <div asp-validation-summary="ModelOnly"
-                 class="text-danger mb-3"></div>
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="crud-form">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
             <input type="hidden" asp-for="Id" />
 
-            <div class="mb-3">
-                <label asp-for="ClinicId"
-                       class="form-label">Clinic</label>
+            <div class="crud-form-grid">
+                <div class="mb-3 crud-field">
+                    <label asp-for="ClinicId" class="form-label">Clinic</label>
+                    <select asp-for="ClinicId" asp-items="ViewBag.ClinicId" class="form-select">
+                        <option value="">-- Select Clinic --</option>
+                    </select>
+                    <span asp-validation-for="ClinicId" class="text-danger"></span>
+                </div>
 
-                <select asp-for="ClinicId"
-                        asp-items="ViewBag.ClinicId"
-                        class="form-select">
-                    <option value="">-- Select Clinic --</option>
-                </select>
+                <div class="mb-3 crud-field">
+                    <label asp-for="DayOfWeek" class="form-label">Day of Week</label>
+                    <select asp-for="DayOfWeek" asp-items="ViewBag.DaysOfWeek" class="form-select">
+                        <option value="">-- Select Day --</option>
+                    </select>
+                    <span asp-validation-for="DayOfWeek" class="text-danger"></span>
+                </div>
 
-                <span asp-validation-for="ClinicId"
-                      class="text-danger"></span>
-            </div>
+                <div class="mb-3 crud-field">
+                    <label asp-for="OpeningTime" class="form-label">Opening Time</label>
+                    <input asp-for="OpeningTime" type="time" class="form-control" />
+                    <span asp-validation-for="OpeningTime" class="text-danger"></span>
+                </div>
 
-            <div class="mb-3">
-                <label asp-for="DayOfWeek"
-                       class="form-label">Day of Week</label>
+                <div class="mb-3 crud-field">
+                    <label asp-for="ClosingTime" class="form-label">Closing Time</label>
+                    <input asp-for="ClosingTime" type="time" class="form-control" />
+                    <span asp-validation-for="ClosingTime" class="text-danger"></span>
+                </div>
 
-                <select asp-for="DayOfWeek"
-                        asp-items="ViewBag.DaysOfWeek"
-                        class="form-select">
-                    <option value="">-- Select Day --</option>
-                </select>
-
-                <span asp-validation-for="DayOfWeek"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="OpeningTime"
-                       class="form-label">Opening Time</label>
-
-                <input asp-for="OpeningTime"
-                       type="time"
-                       class="form-control" />
-
-                <span asp-validation-for="OpeningTime"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="ClosingTime"
-                       class="form-label">Closing Time</label>
-
-                <input asp-for="ClosingTime"
-                       type="time"
-                       class="form-control" />
-
-                <span asp-validation-for="ClosingTime"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="form-check mb-3">
-                <input asp-for="IsClosed"
-                       class="form-check-input" />
-
-                <label asp-for="IsClosed"
-                       class="form-check-label">
-                    Clinic is closed on this day
-                </label>
+                <div class="mb-3 crud-field">
+                    <div class="form-check">
+                        <input asp-for="IsClosed" class="form-check-input" />
+                        <label asp-for="IsClosed" class="form-check-label">
+                            Clinic is closed on this day
+                        </label>
+                    </div>
+                </div>
             </div>
 
             <div class="alert alert-info">
-                If the clinic is closed, check the box above.
+                If the clinic is closed, select the checkbox.
                 Opening and closing times will be ignored.
             </div>
 
-            <button type="submit" class="btn btn-primary">
-                Save Changes
-            </button>
-
-            <a asp-action="Index"
-               class="btn btn-secondary">
-                Back to List
-            </a>
-
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-success">Save Changes</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+            </div>
         </form>
-
     </div>
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

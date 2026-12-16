@@ -4,112 +4,121 @@
     ViewData["Title"] = "Add Veterinarian Availability";
 }
 
-<h1>Add Veterinarian Availability</h1>
-<h4>Set Veterinarian Working Hours</h4>
-<hr />
+<div class="container management-page crud-page">
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Create" method="post">
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Add Veterinarian Availability</h1>
+            <p>Set the weekly working schedule for a veterinarian.</p>
+        </div>
+    </div>
+
+    <div class="management-table-card crud-card">
+
+        <div class="crud-card-heading">
+            <h2>Availability Information</h2>
+            <p>Select a veterinarian, working day and availability hours.</p>
+        </div>
+
+        <form asp-action="Create" method="post" class="crud-form">
 
             <div asp-validation-summary="ModelOnly"
-                 class="text-danger mb-3"></div>
+                 class="alert alert-danger"></div>
 
-            <div class="mb-3">
-                <label asp-for="VeterinarianId"
-                       class="form-label">Veterinarian</label>
+            <div class="crud-form-grid">
 
-                <select asp-for="VeterinarianId"
-                        asp-items="ViewBag.VeterinarianId"
-                        class="form-select">
-                    <option value="">-- Select Veterinarian --</option>
-                </select>
+                <div class="mb-3 crud-field">
+                    <label asp-for="VeterinarianId" class="form-label">
+                        Veterinarian
+                    </label>
 
-                <span asp-validation-for="VeterinarianId"
-                      class="text-danger"></span>
-            </div>
+                    <select asp-for="VeterinarianId"
+                            asp-items="ViewBag.VeterinarianId"
+                            class="form-select">
+                        <option value="">-- Select Veterinarian --</option>
+                    </select>
 
-            <div class="mb-3">
-                <label asp-for="DayOfWeek"
-                       class="form-label">Day of Week</label>
+                    <span asp-validation-for="VeterinarianId"
+                          class="text-danger"></span>
+                </div>
 
-                <select asp-for="DayOfWeek"
-                        asp-items="ViewBag.DaysOfWeek"
-                        class="form-select">
-                    <option value="">-- Select Day --</option>
-                </select>
+                <div class="mb-3 crud-field">
+                    <label asp-for="DayOfWeek" class="form-label">
+                        Day of Week
+                    </label>
 
-                <span asp-validation-for="DayOfWeek"
-                      class="text-danger"></span>
-            </div>
+                    <select asp-for="DayOfWeek"
+                            asp-items="ViewBag.DaysOfWeek"
+                            class="form-select">
+                        <option value="-1">-- Select Day --</option>
+                    </select>
 
-            <div class="form-check mb-3">
-                <input asp-for="IsAvailable"
-                       class="form-check-input"
-                       id="availabilityCheckbox" />
+                    <span asp-validation-for="DayOfWeek"
+                          class="text-danger"></span>
+                </div>
 
-                <label for="availabilityCheckbox"
-                       class="form-check-label">
-                    Veterinarian is available on this day
-                </label>
-            </div>
+                <div class="mb-3 crud-field">
+                    <label asp-for="StartTime" class="form-label">
+                        Start Time
+                    </label>
 
-            <div class="mb-3">
-                <label asp-for="StartTime"
-                       class="form-label">Start Time</label>
+                    <input asp-for="StartTime"
+                           type="time"
+                           class="form-control" />
 
-                <input asp-for="StartTime"
-                       type="time"
-                       class="form-control availability-time" />
+                    <span asp-validation-for="StartTime"
+                          class="text-danger"></span>
+                </div>
 
-                <span asp-validation-for="StartTime"
-                      class="text-danger"></span>
-            </div>
+                <div class="mb-3 crud-field">
+                    <label asp-for="EndTime" class="form-label">
+                        End Time
+                    </label>
 
-            <div class="mb-3">
-                <label asp-for="EndTime"
-                       class="form-label">End Time</label>
+                    <input asp-for="EndTime"
+                           type="time"
+                           class="form-control" />
 
-                <input asp-for="EndTime"
-                       type="time"
-                       class="form-control availability-time" />
+                    <span asp-validation-for="EndTime"
+                          class="text-danger"></span>
+                </div>
 
-                <span asp-validation-for="EndTime"
-                      class="text-danger"></span>
+                <div class="mb-3 crud-field">
+                    <div class="form-check">
+                        <input asp-for="IsAvailable"
+                               class="form-check-input" />
+
+                        <label asp-for="IsAvailable"
+                               class="form-check-label">
+                            Veterinarian is available on this day
+                        </label>
+                    </div>
+                </div>
+
             </div>
 
             <div class="alert alert-info">
-                Uncheck availability for a day off.
-                Start and end times will be ignored.
+                If the veterinarian is unavailable, uncheck the availability option.
+                The system will automatically ignore the working hours.
+                Each veterinarian can have only one record per day.
             </div>
 
-            <button type="submit" class="btn btn-primary">
-                Create
-            </button>
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-success">
+                    Save Availability
+                </button>
 
-            <a asp-action="Index" class="btn btn-secondary">
-                Back to List
-            </a>
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+            </div>
+
         </form>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const checkbox = document.getElementById("availabilityCheckbox");
-            const timeInputs = document.querySelectorAll(".availability-time");
-
-            function updateTimeInputs() {
-                timeInputs.forEach(function (input) {
-                    input.disabled = !checkbox.checked;
-                });
-            }
-
-            checkbox.addEventListener("change", updateTimeInputs);
-            updateTimeInputs();
-        });
-    </script>
 }

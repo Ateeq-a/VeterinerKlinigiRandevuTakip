@@ -4,93 +4,85 @@
     ViewData["Title"] = "Edit Vaccine Record";
 }
 
-<h1>Edit Vaccine Record</h1>
+<div class="container management-page crud-page">
 
-<h4>Update Vaccination Information</h4>
-<hr />
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">PET HEALTH</span>
+            <h1>Edit Vaccine Record</h1>
+            <p>Update your pet's vaccination information.</p>
+        </div>
+    </div>
 
-<div class="row">
-    <div class="col-md-6">
+    <div class="management-table-card crud-card">
+
+        <div class="crud-card-heading">
+            <h2>Vaccination Information</h2>
+            <p>Update the selected vaccination record.</p>
+        </div>
 
         <form asp-action="Edit"
               asp-route-id="@Model.Id"
-              method="post">
+              method="post"
+              class="crud-form">
 
             <div asp-validation-summary="ModelOnly"
-                 class="text-danger mb-3"></div>
+                 class="alert alert-danger"></div>
 
             <input type="hidden" asp-for="Id" />
 
-            <div class="mb-3">
-                <label asp-for="PetId"
-                       class="form-label">Pet</label>
+            <div class="crud-form-grid">
 
-                <select asp-for="PetId"
-                        asp-items="ViewBag.PetId"
-                        class="form-select">
-                    <option value="">-- Select Pet --</option>
-                </select>
+                <div class="mb-3 crud-field">
+                    <label asp-for="PetId" class="form-label">Pet</label>
+                    <select asp-for="PetId"
+                            asp-items="ViewBag.PetId"
+                            class="form-select">
+                        <option value="">-- Select Pet --</option>
+                    </select>
+                    <span asp-validation-for="PetId" class="text-danger"></span>
+                </div>
 
-                <span asp-validation-for="PetId"
-                      class="text-danger"></span>
-            </div>
+                <div class="mb-3 crud-field">
+                    <label asp-for="VaccineName" class="form-label"></label>
+                    <input asp-for="VaccineName" class="form-control" />
+                    <span asp-validation-for="VaccineName" class="text-danger"></span>
+                </div>
 
-            <div class="mb-3">
-                <label asp-for="VaccineName"
-                       class="form-label">Vaccine Name</label>
+                <div class="mb-3 crud-field">
+                    <label asp-for="DateAdministered" class="form-label"></label>
+                    <input asp-for="DateAdministered"
+                           type="date"
+                           class="form-control" />
+                    <span asp-validation-for="DateAdministered" class="text-danger"></span>
+                </div>
 
-                <input asp-for="VaccineName"
-                       class="form-control" />
+                <div class="mb-3 crud-field">
+                    <label asp-for="NextDoseDate" class="form-label"></label>
+                    <input asp-for="NextDoseDate"
+                           type="date"
+                           class="form-control" />
+                    <span asp-validation-for="NextDoseDate" class="text-danger"></span>
+                </div>
 
-                <span asp-validation-for="VaccineName"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="DateAdministered"
-                       class="form-label">
-                    Date Administered
-                </label>
-
-                <input asp-for="DateAdministered"
-                       asp-format="{0:yyyy-MM-dd}"
-                       type="date"
-                       class="form-control" />
-
-                <span asp-validation-for="DateAdministered"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="NextDoseDate"
-                       class="form-label">
-                    Next Dose Date
-                </label>
-
-                <input asp-for="NextDoseDate"
-                       asp-format="{0:yyyy-MM-dd}"
-                       type="date"
-                       class="form-control" />
-
-                <span asp-validation-for="NextDoseDate"
-                      class="text-danger"></span>
             </div>
 
             <div class="alert alert-info">
-                The next dose date must be later than
-                the date administered.
+                The next dose date must be later than the administration date.
+                The administration date cannot be in the future.
             </div>
 
-            <button type="submit" class="btn btn-primary">
-                Save Changes
-            </button>
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-success">
+                    Save Changes
+                </button>
 
-            <a asp-action="Index" class="btn btn-secondary">
-                Back to List
-            </a>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+            </div>
 
         </form>
-
     </div>
 </div>
 

@@ -4,167 +4,225 @@
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<div class="container mt-4">
+<div class="container admin-dashboard">
 
-    <h1>Admin Dashboard</h1>
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Dashboard Overview</h1>
+            <p>Monitor and manage your veterinary clinic system.</p>
+        </div>
 
-    <p class="text-muted">
-        Veterinary Clinic Management System
-    </p>
+        <div class="dashboard-date">
+            <span>Today</span>
+            <strong>@DateTime.Now.ToString("dd MMM yyyy")</strong>
+        </div>
+    </div>
 
-    <hr />
+    <!-- Statistics -->
+    <div class="row g-4 dashboard-stats">
 
-    <h3 class="mb-3">System Overview</h3>
-
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Clinics</h5>
-                    <h2>@ViewBag.ClinicCount</h2>
-                    <a asp-controller="Clinics"
-                       asp-action="Index"
-                       class="btn btn-outline-primary btn-sm">
-                        Manage Clinics
-                    </a>
+        <div class="col-md-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Total Clinics</span>
+                    <span class="stat-icon">CL</span>
                 </div>
+                <h2>@ViewBag.ClinicCount</h2>
+                <a asp-controller="Clinics" asp-action="Index">
+                    Manage clinics →
+                </a>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Veterinarians</h5>
-                    <h2>@ViewBag.VeterinarianCount</h2>
-                    <a asp-controller="Veterinarians"
-                       asp-action="Index"
-                       class="btn btn-outline-primary btn-sm">
-                        View Veterinarians
-                    </a>
+        <div class="col-md-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Veterinarians</span>
+                    <span class="stat-icon">VT</span>
                 </div>
+                <h2>@ViewBag.VeterinarianCount</h2>
+                <a asp-controller="Veterinarians" asp-action="Index">
+                    View veterinarians →
+                </a>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Services</h5>
-                    <h2>@ViewBag.ServiceCount</h2>
-                    <a asp-controller="Services"
-                       asp-action="Index"
-                       class="btn btn-outline-primary btn-sm">
-                        View Services
-                    </a>
+        <div class="col-md-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Available Services</span>
+                    <span class="stat-icon">SV</span>
                 </div>
+                <h2>@ViewBag.ServiceCount</h2>
+                <a asp-controller="Services" asp-action="Index">
+                    Manage services →
+                </a>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Registered Pets</h5>
-                    <h2>@ViewBag.PetCount</h2>
+        <div class="col-md-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Registered Pets</span>
+                    <span class="stat-icon">PT</span>
                 </div>
+                <h2>@ViewBag.PetCount</h2>
+                <span class="stat-description">Pets registered in the system</span>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5>Total Appointments</h5>
-                    <h2>@ViewBag.AppointmentCount</h2>
+        <div class="col-md-6 col-xl-4">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Total Appointments</span>
+                    <span class="stat-icon">AP</span>
                 </div>
+                <h2>@ViewBag.AppointmentCount</h2>
+                <span class="stat-description">All recorded appointments</span>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-warning shadow-sm">
-                <div class="card-body">
-                    <h5>Pending Appointments</h5>
-                    <h2>@ViewBag.PendingCount</h2>
+        <div class="col-md-6 col-xl-4">
+            <div class="stat-card pending-stat">
+                <div class="stat-top">
+                    <span class="stat-label">Pending Appointments</span>
+                    <span class="stat-icon">PD</span>
                 </div>
+                <h2>@ViewBag.PendingCount</h2>
+                <span class="stat-description">Appointments awaiting approval</span>
             </div>
         </div>
 
     </div>
 
-    <h3>Recent Appointments</h3>
+    <!-- Recent Appointments -->
+    <div class="recent-section">
 
-    <div class="table-responsive">
-        <table class="table table-striped table-bordered">
-            <thead>
-                <tr>
-                    <th>Pet</th>
-                    <th>Veterinarian</th>
-                    <th>Service</th>
-                    <th>Date &amp; Time</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
+        <div class="recent-header">
+            <div>
+                <span class="dashboard-eyebrow">ACTIVITY</span>
+                <h3>Recent Appointments</h3>
+                <p>Latest five appointments recorded in the system.</p>
+            </div>
+        </div>
 
-                @if (Model.Any())
-                {
-                    foreach (var item in Model)
+        <div class="table-responsive">
+            <table class="table appointments-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Pet</th>
+                        <th>Veterinarian</th>
+                        <th>Service</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@(item.Pet?.Name ?? "Unknown")</strong>
+                                </td>
+
+                                <td>
+                                    @(item.Veterinarian?.FullName ?? "Unknown")
+                                </td>
+
+                                <td>
+                                    @(item.Service?.Name ?? "Unknown")
+                                </td>
+
+                                <td>
+                                    @item.AppointmentDate.ToString("dd MMM yyyy")
+                                    <small class="d-block text-muted">
+                                        @item.AppointmentDate.ToString("hh:mm tt")
+                                    </small>
+                                </td>
+
+                                <td>
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <span class="status-badge status-pending">
+                                            Pending
+                                        </span>
+                                    }
+                                    else if (item.Status == "Cancelled")
+                                    {
+                                        <span class="status-badge status-cancelled">
+                                            Cancelled
+                                        </span>
+                                    }
+                                    else if (item.Status == "Confirmed")
+                                    {
+                                        <span class="status-badge status-confirmed">
+                                            Confirmed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-other">
+                                            @item.Status
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
                     {
                         <tr>
-                            <td>
-                                @(item.Pet?.Name ?? "Unknown")
-                            </td>
-
-                            <td>
-                                @(item.Veterinarian?.FullName ?? "Unknown")
-                            </td>
-
-                            <td>
-                                @(item.Service?.Name ?? "Unknown")
-                            </td>
-
-                            <td>
-                                @item.AppointmentDate.ToString("dd/MM/yyyy HH:mm")
-                            </td>
-
-                            <td>
-                                @if (item.Status == "Pending")
-                                {
-                                    <span class="badge bg-warning text-dark">
-                                        Pending
-                                    </span>
-                                }
-                                else if (item.Status == "Cancelled")
-                                {
-                                    <span class="badge bg-secondary">
-                                        Cancelled
-                                    </span>
-                                }
-                                else if (item.Status == "Confirmed")
-                                {
-                                    <span class="badge bg-success">
-                                        Confirmed
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-primary">
-                                        @item.Status
-                                    </span>
-                                }
+                            <td colspan="5" class="empty-table">
+                                No appointments found.
                             </td>
                         </tr>
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="5" class="text-center">
-                            No appointments found.
-                        </td>
-                    </tr>
-                }
+                </tbody>
+            </table>
+        </div>
 
-            </tbody>
-        </table>
+    </div>
+
+    <!-- Quick Management -->
+    <div class="quick-management">
+        <h3>Quick Management</h3>
+        <p>Access the main clinic management sections.</p>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <a asp-controller="Clinics"
+                   asp-action="Index"
+                   class="quick-link">
+                    <span>Clinic Management</span>
+                    <strong>View clinics →</strong>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a asp-controller="Veterinarians"
+                   asp-action="Index"
+                   class="quick-link">
+                    <span>Veterinarian Management</span>
+                    <strong>View veterinarians →</strong>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a asp-controller="Services"
+                   asp-action="Index"
+                   class="quick-link">
+                    <span>Service Management</span>
+                    <strong>View services →</strong>
+                </a>
+            </div>
+
+        </div>
     </div>
 
 </div>

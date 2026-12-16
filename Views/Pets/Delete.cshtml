@@ -1,81 +1,89 @@
 @model VeterinerKlinigiRandevuTakip.Models.Pet
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Delete Pet";
 }
 
-<h1>Delete</h1>
+<div class="container management-page crud-page">
 
-<h4>Are you sure you want to delete this pet?</h4>
-<hr />
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">PET MANAGEMENT</span>
+            <h1>Delete Pet</h1>
+            <p>Review your pet information before deletion.</p>
+        </div>
+    </div>
 
-<div>
-    <h4>Pet</h4>
+    <div class="management-table-card crud-card">
 
-    <dl class="row">
+        <div class="alert alert-danger">
+            <strong>Warning!</strong>
+            Deleting this pet permanently removes its record from your account.
+        </div>
 
-        <dt class="col-sm-3">
-            Name
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Name)
-        </dd>
+        <div class="crud-card-heading">
+            <h2>Pet Information</h2>
+        </div>
 
-        <dt class="col-sm-3">
-            Species
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Species)
-        </dd>
-
-        <dt class="col-sm-3">
-            Breed
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Breed)
-        </dd>
-
-        <dt class="col-sm-3">
-            Birth Date
-        </dt>
-        <dd class="col-sm-9">
-            @Model.BirthDate.ToString("dd/MM/yyyy")
-        </dd>
-
-        <dt class="col-sm-3">
-            Weight
-        </dt>
-        <dd class="col-sm-9">
-            @Model.WeightKg.ToString("0.00") kg
-        </dd>
-
-        <dt class="col-sm-3">
-            Photo
-        </dt>
-        <dd class="col-sm-9">
-            @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
-            {
+        @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+        {
+            <div class="mb-4">
                 <img src="@Url.Content(Model.PhotoPath)"
                      alt="@Model.Name"
-                     style="max-width:200px; max-height:200px; object-fit:cover;" />
-            }
-            else
-            {
-                <span>No Photo</span>
-            }
-        </dd>
+                     style="max-width:180px; max-height:180px; object-fit:cover; border-radius:12px;" />
+            </div>
+        }
 
-    </dl>
+        <dl class="crud-details">
 
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="Id" />
+            <div class="crud-detail-row">
+                <dt>Pet Name</dt>
+                <dd>@Model.Name</dd>
+            </div>
 
-        <button type="submit" class="btn btn-danger">
-            Delete
-        </button>
+            <div class="crud-detail-row">
+                <dt>Species</dt>
+                <dd>@Model.Species</dd>
+            </div>
 
-        <a asp-action="Index" class="btn btn-secondary">
-            Back to List
-        </a>
-    </form>
+            <div class="crud-detail-row">
+                <dt>Breed</dt>
+                <dd>@Model.Breed</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Birth Date</dt>
+                <dd>@Model.BirthDate.ToString("dd/MM/yyyy")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Weight</dt>
+                <dd>@Model.WeightKg.ToString("0.00") kg</dd>
+            </div>
+
+        </dl>
+
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-danger">
+                    Confirm Delete
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
 </div>

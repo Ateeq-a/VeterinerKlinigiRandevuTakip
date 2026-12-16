@@ -1,59 +1,114 @@
+
 @model IEnumerable<VeterinerKlinigiRandevuTakip.Models.Clinic>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Clinic Management";
+
+    var clinics = Model.ToList();
+    var totalClinics = clinics.Count;
+    var activeClinics = clinics.Count(c => c.IsActive);
+    var inactiveClinics = totalClinics - activeClinics;
 }
 
-<h1>Index</h1>
+<div class="container management-page">
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Address)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PhoneNumber)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IsActive)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Address)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.PhoneNumber)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Email)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IsActive)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Clinic Management</h1>
+            <p>Manage veterinary clinics and their contact information.</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-success management-add-btn">
+            + Add New Clinic
+        </a>
+    </div>
+
+    <div class="management-stats">
+        <div class="management-stat-card">
+            <span>Total Clinics</span>
+            <strong>@totalClinics</strong>
+        </div>
+
+        <div class="management-stat-card">
+            <span>Active Clinics</span>
+            <strong>@activeClinics</strong>
+        </div>
+
+        <div class="management-stat-card">
+            <span>Inactive Clinics</span>
+            <strong>@inactiveClinics</strong>
+        </div>
+    </div>
+
+    <div class="management-table-card">
+        <div class="management-card-heading">
+            <div>
+                <h2>All Clinics</h2>
+                <p>Clinic profiles and account status.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table management-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Clinic Name</th>
+                        <th>Address</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (!clinics.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                No clinics have been registered yet.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in clinics)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.Name</strong>
+                                </td>
+
+                                <td>@item.Address</td>
+
+                                <td>@(item.PhoneNumber ?? "Not provided")</td>
+
+                                <td>@(item.Email ?? "Not provided")</td>
+
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="management-actions">
+                                        <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="edit-link">Edit</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="delete-link">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

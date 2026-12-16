@@ -4,91 +4,153 @@
     ViewData["Title"] = "Appointment Details";
 }
 
-<div class="container mt-4">
+<div class="container management-page">
 
-    <h1>Appointment Details</h1>
-    <p class="text-muted">Review appointment information and examination details.</p>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">VETERINARIAN PORTAL</span>
+            <h1>Appointment Details</h1>
+            <p>Review patient information and complete the examination.</p>
+        </div>
+    </div>
 
-    <hr />
+    <div class="management-table-card">
 
-    <div class="card shadow-sm">
-        <div class="card-header bg-dark text-white">
-            Appointment #@Model.Id
+        <div class="management-table-heading">
+            <div>
+                <h3>Appointment #@Model.Id</h3>
+                <p>Appointment and examination information.</p>
+            </div>
         </div>
 
-        <div class="card-body">
+        <div class="p-3">
 
-            <dl class="row">
+            <dl class="crud-details">
 
-                <dt class="col-sm-3">Pet</dt>
-                <dd class="col-sm-9">
-                    @(Model.Pet?.Name ?? "Unknown")
-                </dd>
+                <div class="crud-detail-row">
+                    <dt>Pet</dt>
+                    <dd>@(Model.Pet?.Name ?? "Unknown")</dd>
+                </div>
 
-                <dt class="col-sm-3">Service</dt>
-                <dd class="col-sm-9">
-                    @(Model.Service?.Name ?? "Unknown")
-                </dd>
+                <div class="crud-detail-row">
+                    <dt>Service</dt>
+                    <dd>@(Model.Service?.Name ?? "Unknown")</dd>
+                </div>
 
-                <dt class="col-sm-3">Appointment Date</dt>
-                <dd class="col-sm-9">
-                    @Model.AppointmentDate.ToString("dd/MM/yyyy HH:mm")
-                </dd>
+                <div class="crud-detail-row">
+                    <dt>Appointment Date</dt>
+                    <dd>@Model.AppointmentDate.ToString("dd/MM/yyyy")</dd>
+                </div>
 
-                <dt class="col-sm-3">Duration</dt>
-                <dd class="col-sm-9">
-                    @Model.DurationMinutes minutes
-                </dd>
+                <div class="crud-detail-row">
+                    <dt>Appointment Time</dt>
+                    <dd>@Model.AppointmentDate.ToString("hh:mm tt")</dd>
+                </div>
 
-                <dt class="col-sm-3">Price</dt>
-                <dd class="col-sm-9">
-                    @Model.Price.ToString("N2")
-                </dd>
+                <div class="crud-detail-row">
+                    <dt>Duration</dt>
+                    <dd>@Model.DurationMinutes minutes</dd>
+                </div>
 
-                <dt class="col-sm-3">Status</dt>
-                <dd class="col-sm-9">
-                    <strong>@Model.Status</strong>
-                </dd>
+                <div class="crud-detail-row">
+                    <dt>Price</dt>
+                    <dd>@Model.Price.ToString("N2")</dd>
+                </div>
 
-                <dt class="col-sm-3">Examination Note</dt>
-                <dd class="col-sm-9">
-                    @(string.IsNullOrWhiteSpace(Model.ExaminationNote)
-                        ? "No examination note yet."
-                        : Model.ExaminationNote)
-                </dd>
+                <div class="crud-detail-row">
+                    <dt>Status</dt>
+                    <dd>
+                        @if (Model.Status == "Pending")
+                        {
+                            <span class="management-status inactive">Pending</span>
+                        }
+                        else if (Model.Status == "Confirmed")
+                        {
+                            <span class="management-status active">Confirmed</span>
+                        }
+                        else if (Model.Status == "Completed")
+                        {
+                            <span class="badge bg-primary">Completed</span>
+                        }
+                        else if (Model.Status == "Rejected")
+                        {
+                            <span class="badge bg-danger">Rejected</span>
+                        }
+                        else if (Model.Status == "Cancelled")
+                        {
+                            <span class="badge bg-secondary">Cancelled</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@Model.Status</span>
+                        }
+                    </dd>
+                </div>
 
             </dl>
 
-            <hr />
+            <div class="divider my-4"></div>
+
+            <div class="mb-4">
+                <h4>Examination Notes</h4>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ExaminationNote))
+                {
+                    <div class="alert alert-info">
+                        @Model.ExaminationNote
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">
+                        No examination notes have been recorded yet.
+                    </p>
+                }
+            </div>
 
             @if (Model.Status == "Pending")
             {
-                <form asp-action="Confirm"
-                      asp-route-id="@Model.Id"
-                      method="post"
-                      class="d-inline">
+                <div class="alert alert-warning">
+                    This appointment is waiting for your confirmation.
+                </div>
 
-                    <button type="submit" class="btn btn-success">
-                        Confirm Appointment
-                    </button>
+                <div class="d-flex gap-2 flex-wrap">
 
-                </form>
+                    <form asp-action="Confirm"
+                          asp-route-id="@Model.Id"
+                          method="post">
 
-                <form asp-action="Reject"
-                      asp-route-id="@Model.Id"
-                      method="post"
-                      class="d-inline">
+                        <button type="submit" class="btn btn-success">
+                            Confirm Appointment
+                        </button>
 
-                    <button type="submit" class="btn btn-danger">
-                        Reject Appointment
-                    </button>
+                    </form>
 
-                </form>
+                    <form asp-action="Reject"
+                          asp-route-id="@Model.Id"
+                          method="post">
+
+                        <button type="submit" class="btn btn-danger">
+                            Reject Appointment
+                        </button>
+
+                    </form>
+
+                </div>
             }
 
             @if (Model.Status == "Confirmed")
             {
-                <h5 class="mt-3">Complete Examination</h5>
+                <div class="alert alert-success">
+                    Appointment confirmed. You can now complete the examination.
+                </div>
+
+                <div class="management-card-heading">
+                    <div>
+                        <h3>Complete Examination</h3>
+                        <p>Record your examination findings before completing the appointment.</p>
+                    </div>
+                </div>
 
                 <form asp-action="Complete"
                       asp-route-id="@Model.Id"
@@ -96,17 +158,20 @@
 
                     <div class="mb-3">
 
-                        <label for="examinationNote"
-                               class="form-label">
-                            Examination Note
+                        <label for="examinationNote" class="form-label">
+                            Examination Notes
                         </label>
 
                         <textarea id="examinationNote"
                                   name="examinationNote"
                                   class="form-control"
-                                  rows="5"
+                                  rows="6"
                                   maxlength="2000"
-                                  placeholder="Enter examination notes...">@Model.ExaminationNote</textarea>
+                                  placeholder="Enter examination findings, diagnosis and recommendations...">@Model.ExaminationNote</textarea>
+
+                        <div class="form-text">
+                            Maximum 2000 characters.
+                        </div>
 
                     </div>
 
@@ -117,10 +182,35 @@
                 </form>
             }
 
-            <a asp-action="Index"
-               class="btn btn-secondary mt-3">
-                Back to My Appointments
-            </a>
+            @if (Model.Status == "Completed")
+            {
+                <div class="alert alert-success">
+                    This appointment has been completed.
+                </div>
+            }
+
+            @if (Model.Status == "Rejected")
+            {
+                <div class="alert alert-danger">
+                    This appointment has been rejected.
+                </div>
+            }
+
+            @if (Model.Status == "Cancelled")
+            {
+                <div class="alert alert-secondary">
+                    This appointment has been cancelled.
+                </div>
+            }
+
+            <div class="crud-actions mt-4">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to My Appointments
+                </a>
+
+            </div>
 
         </div>
     </div>

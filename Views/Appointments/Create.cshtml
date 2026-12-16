@@ -1,99 +1,125 @@
 @model VeterinerKlinigiRandevuTakip.Models.Appointment
 
 @{
-    ViewData["Title"] = "Create Appointment";
+    ViewData["Title"] = "Book Appointment";
 }
 
-<h1>Create Appointment</h1>
+<div class="container management-page">
 
-<h4>Book a Veterinary Appointment</h4>
-<hr />
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">APPOINTMENTS</span>
+            <h1>Book New Appointment</h1>
+            <p>Schedule a veterinary appointment for your pet.</p>
+        </div>
 
-<div class="row">
-    <div class="col-md-6">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Appointments
+        </a>
+    </div>
+
+    <div class="management-table-card">
+
+        <div class="management-card-heading">
+            <div>
+                <h2>Appointment Information</h2>
+                <p>Complete the information below to book your appointment.</p>
+            </div>
+        </div>
 
         <form asp-action="Create" method="post">
 
             <div asp-validation-summary="ModelOnly"
-                 class="text-danger mb-3"></div>
+                 class="alert alert-danger"></div>
 
-            <div class="mb-3">
-                <label asp-for="PetId"
-                       class="form-label">Pet</label>
+            <div class="row g-3">
 
-                <select asp-for="PetId"
-                        asp-items="ViewBag.PetId"
-                        class="form-select">
-                    <option value="">-- Select Pet --</option>
-                </select>
+                <div class="col-md-6">
+                    <label asp-for="PetId" class="form-label">
+                        Select Pet
+                    </label>
 
-                <span asp-validation-for="PetId"
-                      class="text-danger"></span>
+                    <select asp-for="PetId"
+                            asp-items="ViewBag.PetId"
+                            class="form-select">
+                        <option value="">-- Select Your Pet --</option>
+                    </select>
+
+                    <span asp-validation-for="PetId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="VeterinarianId" class="form-label">
+                        Select Veterinarian
+                    </label>
+
+                    <select asp-for="VeterinarianId"
+                            asp-items="ViewBag.VeterinarianId"
+                            class="form-select">
+                        <option value="">-- Select Veterinarian --</option>
+                    </select>
+
+                    <span asp-validation-for="VeterinarianId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ServiceId" class="form-label">
+                        Select Service
+                    </label>
+
+                    <select asp-for="ServiceId"
+                            asp-items="ViewBag.ServiceId"
+                            class="form-select">
+                        <option value="">-- Select Service --</option>
+                    </select>
+
+                    <span asp-validation-for="ServiceId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="AppointmentDate" class="form-label">
+                        Appointment Date and Time
+                    </label>
+
+                    <input asp-for="AppointmentDate"
+                           type="datetime-local"
+                           class="form-control" />
+
+                    <span asp-validation-for="AppointmentDate"
+                          class="text-danger"></span>
+                </div>
+
             </div>
 
-            <div class="mb-3">
-                <label asp-for="VeterinarianId"
-                       class="form-label">Veterinarian</label>
-
-                <select asp-for="VeterinarianId"
-                        asp-items="ViewBag.VeterinarianId"
-                        class="form-select">
-                    <option value="">
-                        -- Select Veterinarian --
-                    </option>
-                </select>
-
-                <span asp-validation-for="VeterinarianId"
-                      class="text-danger"></span>
+            <div class="alert alert-info mt-4">
+                <strong>Appointment Information</strong>
+                <p class="mb-0 mt-2">
+                    The appointment duration and price will be
+                    calculated automatically based on the selected service.
+                    Your booking will be checked against the veterinarian's
+                    availability.
+                </p>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="ServiceId"
-                       class="form-label">Service</label>
+            <div class="d-flex gap-2 mt-4">
 
-                <select asp-for="ServiceId"
-                        asp-items="ViewBag.ServiceId"
-                        class="form-select">
-                    <option value="">-- Select Service --</option>
-                </select>
+                <button type="submit" class="btn btn-success">
+                    Book Appointment
+                </button>
 
-                <span asp-validation-for="ServiceId"
-                      class="text-danger"></span>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
             </div>
-
-            <div class="mb-3">
-                <label asp-for="AppointmentDate"
-                       class="form-label">
-                    Appointment Date and Time
-                </label>
-
-                <input asp-for="AppointmentDate"
-                       type="datetime-local"
-                       class="form-control" />
-
-                <span asp-validation-for="AppointmentDate"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="alert alert-info">
-                The appointment duration and price will be
-                calculated automatically based on the
-                selected service.
-            </div>
-
-            <button type="submit"
-                    class="btn btn-primary">
-                Book Appointment
-            </button>
-
-            <a asp-action="Index"
-               class="btn btn-secondary">
-                Back to List
-            </a>
 
         </form>
 
     </div>
+
 </div>
 
 @section Scripts {

@@ -1,60 +1,81 @@
 @model VeterinerKlinigiRandevuTakip.Models.VeterinarianService
 
 @{
-    ViewData["Title"] = "Assign Veterinary Service";
+    ViewData["Title"] = "Assign Service";
 }
 
-<h1>Assign Veterinary Service</h1>
-<h4>Connect a Veterinarian to a Service</h4>
-<hr />
+<div class="container management-page crud-page">
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Create" method="post">
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Assign Service</h1>
+            <p>Assign an active clinic service to a veterinarian.</p>
+        </div>
+    </div>
+
+    <div class="management-table-card crud-card">
+
+        <div class="crud-card-heading">
+            <h2>Service Assignment</h2>
+            <p>Select a veterinarian and an available service.</p>
+        </div>
+
+        <form asp-action="Create" method="post" class="crud-form">
 
             <div asp-validation-summary="ModelOnly"
-                 class="text-danger mb-3"></div>
+                 class="alert alert-danger"></div>
 
-            <div class="mb-3">
-                <label asp-for="VeterinarianId"
-                       class="form-label">Veterinarian</label>
+            <div class="crud-form-grid">
 
-                <select asp-for="VeterinarianId"
-                        asp-items="ViewBag.VeterinarianId"
-                        class="form-select">
-                    <option value="">-- Select Veterinarian --</option>
-                </select>
+                <div class="mb-3 crud-field">
+                    <label asp-for="VeterinarianId" class="form-label">
+                        Veterinarian
+                    </label>
 
-                <span asp-validation-for="VeterinarianId"
-                      class="text-danger"></span>
-            </div>
+                    <select asp-for="VeterinarianId"
+                            asp-items="ViewBag.VeterinarianId"
+                            class="form-select">
+                        <option value="">-- Select Veterinarian --</option>
+                    </select>
 
-            <div class="mb-3">
-                <label asp-for="ServiceId"
-                       class="form-label">Service</label>
+                    <span asp-validation-for="VeterinarianId"
+                          class="text-danger"></span>
+                </div>
 
-                <select asp-for="ServiceId"
-                        asp-items="ViewBag.ServiceId"
-                        class="form-select">
-                    <option value="">-- Select Service --</option>
-                </select>
+                <div class="mb-3 crud-field">
+                    <label asp-for="ServiceId" class="form-label">
+                        Service
+                    </label>
 
-                <span asp-validation-for="ServiceId"
-                      class="text-danger"></span>
+                    <select asp-for="ServiceId"
+                            asp-items="ViewBag.ServiceId"
+                            class="form-select">
+                        <option value="">-- Select Service --</option>
+                    </select>
+
+                    <span asp-validation-for="ServiceId"
+                          class="text-danger"></span>
+                </div>
+
             </div>
 
             <div class="alert alert-info">
-                The veterinarian and service must belong
-                to the same active clinic.
+                The veterinarian and service must belong to the same active clinic.
+                Duplicate assignments are not allowed.
             </div>
 
-            <button type="submit" class="btn btn-primary">
-                Assign Service
-            </button>
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-success">
+                    Assign Service
+                </button>
 
-            <a asp-action="Index" class="btn btn-secondary">
-                Back to List
-            </a>
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+            </div>
+
         </form>
     </div>
 </div>

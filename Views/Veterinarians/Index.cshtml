@@ -1,74 +1,169 @@
 @model IEnumerable<VeterinerKlinigiRandevuTakip.Models.Veterinarian>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Veterinarian Management";
 }
 
-<h1>Index</h1>
+<div class="container management-page">
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Veterinarian Management</h1>
+            <p>Manage your veterinary team and professional information.</p>
+        </div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.FullName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Specialization)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PhoneNumber)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ClinicId)
-            </th>
-            <th>
-                Clinic
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IsActive)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
+        <a asp-action="Create" class="btn btn-success management-create">
+            + Add New Veterinarian
+        </a>
+    </div>
 
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.FullName)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Specialization)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.PhoneNumber)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Email)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.ClinicId)
-                </td>
-                <td>
-                    @(item.Clinic?.Name ?? "Not assigned")
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.IsActive)
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+    <div class="management-summary">
+
+        <div>
+            <span>Total Veterinarians</span>
+            <h3>@Model.Count()</h3>
+        </div>
+
+        <div>
+            <span>Active Veterinarians</span>
+            <h3>@Model.Count(v => v.IsActive)</h3>
+        </div>
+
+        <div>
+            <span>Inactive Veterinarians</span>
+            <h3>@Model.Count(v => !v.IsActive)</h3>
+        </div>
+
+    </div>
+
+    <div class="management-table-card">
+
+        <div class="management-table-heading">
+            <div>
+                <h3>All Veterinarians</h3>
+                <p>Veterinarian profiles, clinic assignments and account status.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table management-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Veterinarian</th>
+                        <th>Specialization</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Clinic</th>
+                        <th>Account</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    <strong class="management-name">
+                                        @item.FullName
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @item.Specialization
+                                </td>
+
+                                <td>
+                                    @(item.PhoneNumber ?? "Not provided")
+                                </td>
+
+                                <td>
+                                    @(item.Email ?? "Not provided")
+                                </td>
+
+                                <td>
+                                    @(item.Clinic?.Name ?? "Not assigned")
+                                </td>
+
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.IdentityUserId))
+                                    {
+                                        <span class="management-status active">
+                                            Linked
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="management-status inactive">
+                                            Not Linked
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="management-status active">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="management-status inactive">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="management-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="action-link view">
+                                            Details
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="action-link edit">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="action-link delete">
+                                            Delete
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="management-empty">
+                                No veterinarians have been registered yet.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>

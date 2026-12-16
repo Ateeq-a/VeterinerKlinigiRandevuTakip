@@ -1,66 +1,97 @@
 @model VeterinerKlinigiRandevuTakip.Models.Veterinarian
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Veterinarian Details";
 }
 
-<h1>Details</h1>
+<div class="container management-page crud-page">
 
-<div>
-    <h4>Veterinarian</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FullName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FullName)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Specialization)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Specialization)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PhoneNumber)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PhoneNumber)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Email)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Email)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ClinicId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ClinicId)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Clinic)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Clinic)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsActive)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsActive)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Veterinarian Details</h1>
+            <p>View professional and account information.</p>
+        </div>
+    </div>
+
+    <div class="management-table-card crud-card">
+
+        <div class="crud-card-heading">
+            <h2>@Model.FullName</h2>
+            <p>Veterinarian profile and clinic assignment.</p>
+        </div>
+
+        <dl class="crud-details">
+
+            <div class="crud-detail-row">
+                <dt>Full Name</dt>
+                <dd>@Model.FullName</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Specialization</dt>
+                <dd>@Model.Specialization</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Phone Number</dt>
+                <dd>@(Model.PhoneNumber ?? "Not provided")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Email Address</dt>
+                <dd>@(Model.Email ?? "Not provided")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Clinic</dt>
+                <dd>@(Model.Clinic?.Name ?? "Not assigned")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Account Status</dt>
+                <dd>
+                    @if (Model.IsActive)
+                    {
+                        <span class="management-status active">Active</span>
+                    }
+                    else
+                    {
+                        <span class="management-status inactive">Inactive</span>
+                    }
+                </dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Login Account</dt>
+                <dd>
+                    @if (!string.IsNullOrWhiteSpace(Model.IdentityUserId))
+                    {
+                        <span class="management-status active">Linked</span>
+                    }
+                    else
+                    {
+                        <span class="management-status inactive">Not Linked</span>
+                    }
+                </dd>
+            </div>
+
+        </dl>
+
+        <div class="crud-actions">
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-success">
+                Edit Veterinarian
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to List
+            </a>
+
+        </div>
+
+    </div>
 </div>

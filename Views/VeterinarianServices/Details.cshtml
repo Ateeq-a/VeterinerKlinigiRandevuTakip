@@ -1,30 +1,82 @@
 @model VeterinerKlinigiRandevuTakip.Models.VeterinarianService
 
 @{
-    ViewData["Title"] = "Assignment Details";
+    ViewData["Title"] = "Service Assignment Details";
 }
 
-<h1>Assignment Details</h1>
-<h4>Veterinarian Service Information</h4>
-<hr />
+<div class="container management-page crud-page">
 
-<dl class="row">
-    <dt class="col-sm-3">Veterinarian</dt>
-    <dd class="col-sm-9">
-        @(Model.Veterinarian?.FullName ?? "Unknown")
-    </dd>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Service Assignment Details</h1>
+            <p>Review the veterinarian's assigned service.</p>
+        </div>
+    </div>
 
-    <dt class="col-sm-3">Service</dt>
-    <dd class="col-sm-9">
-        @(Model.Service?.Name ?? "Unknown")
-    </dd>
-</dl>
+    <div class="management-table-card crud-card">
 
-<div>
-    <a asp-action="Edit"
-       asp-route-id="@Model.Id"
-       class="btn btn-primary">Edit</a>
+        <div class="crud-card-heading">
+            <h2>Assignment Information</h2>
+            <p>Veterinarian and service details.</p>
+        </div>
 
-    <a asp-action="Index"
-       class="btn btn-secondary">Back to List</a>
+        <dl class="crud-details">
+
+            <div class="crud-detail-row">
+                <dt>Veterinarian</dt>
+                <dd>@(Model.Veterinarian?.FullName ?? "Unknown")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Specialization</dt>
+                <dd>@(Model.Veterinarian?.Specialization ?? "Not provided")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Service</dt>
+                <dd>@(Model.Service?.Name ?? "Unknown")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Clinic</dt>
+                <dd>@(Model.Service?.Clinic?.Name ?? "Not available")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Service Price</dt>
+                <dd>
+                    @(Model.Service == null
+                        ? "Not available"
+                        : Model.Service.Price.ToString("N2"))
+                </dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Service Duration</dt>
+                <dd>
+                    @(Model.Service == null
+                        ? "Not available"
+                        : $"{Model.Service.DurationMinutes} minutes")
+                </dd>
+            </div>
+
+        </dl>
+
+        <div class="crud-actions">
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-success">
+                Edit Assignment
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to List
+            </a>
+
+        </div>
+
+    </div>
 </div>

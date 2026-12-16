@@ -1,72 +1,87 @@
 @model VeterinerKlinigiRandevuTakip.Models.Pet
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Pet Details";
 }
 
-<h1>Details</h1>
+<div class="container management-page crud-page">
 
-<div>
-    <h4>Pet</h4>
-    <hr />
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">PET MANAGEMENT</span>
+            <h1>Pet Details</h1>
+            <p>View your pet's complete profile.</p>
+        </div>
+    </div>
 
-    <dl class="row">
+    <div class="management-table-card crud-card">
 
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Name)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Name)
-        </dd>
+        <div class="crud-card-heading">
+            <h2>@Model.Name</h2>
+            <p>Pet profile and personal information.</p>
+        </div>
 
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Species)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Species)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.Breed)
-        </dt>
-        <dd class="col-sm-9">
-            @Html.DisplayFor(model => model.Breed)
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.BirthDate)
-        </dt>
-        <dd class="col-sm-9">
-            @Model.BirthDate.ToString("dd/MM/yyyy")
-        </dd>
-
-        <dt class="col-sm-3">
-            @Html.DisplayNameFor(model => model.WeightKg)
-        </dt>
-        <dd class="col-sm-9">
-            @Model.WeightKg.ToString("0.00") kg
-        </dd>
-
-        <dt class="col-sm-3">
-            Photo
-        </dt>
-        <dd class="col-sm-9">
-            @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
-            {
+        @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+        {
+            <div class="mb-4">
                 <img src="@Url.Content(Model.PhotoPath)"
                      alt="@Model.Name"
-                     style="max-width: 200px; max-height: 200px; object-fit: cover;" />
-            }
-            else
-            {
-                <span>No Photo</span>
-            }
-        </dd>
+                     style="max-width:220px; max-height:220px; object-fit:cover; border-radius:14px;" />
+            </div>
+        }
 
-    </dl>
-</div>
+        <dl class="crud-details">
 
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+            <div class="crud-detail-row">
+                <dt>Pet Name</dt>
+                <dd>@Model.Name</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Species</dt>
+                <dd>@Model.Species</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Breed</dt>
+                <dd>@Model.Breed</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Birth Date</dt>
+                <dd>@Model.BirthDate.ToString("dd/MM/yyyy")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Weight</dt>
+                <dd>@Model.WeightKg.ToString("0.00") kg</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Photo</dt>
+                <dd>
+                    @(string.IsNullOrWhiteSpace(Model.PhotoPath)
+                        ? "No photo available"
+                        : "Photo registered")
+                </dd>
+            </div>
+
+        </dl>
+
+        <div class="crud-actions">
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-success">
+                Edit Pet
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to My Pets
+            </a>
+
+        </div>
+
+    </div>
 </div>

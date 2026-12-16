@@ -4,80 +4,78 @@
     ViewData["Title"] = "Vaccine Record Details";
 }
 
-<h1>Vaccine Record Details</h1>
+<div class="container management-page crud-page">
 
-<div>
-    <h4>Vaccination Information</h4>
-    <hr />
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">PET HEALTH</span>
+            <h1>Vaccine Record Details</h1>
+            <p>Review the saved vaccination information.</p>
+        </div>
+    </div>
 
-    <dl class="row">
+    <div class="management-table-card crud-card">
 
-        <dt class="col-sm-3">
-            Pet
-        </dt>
-        <dd class="col-sm-9">
-            @(Model.Pet?.Name ?? "Unknown")
-        </dd>
+        <div class="crud-card-heading">
+            <h2>Vaccination Information</h2>
+        </div>
 
-        <dt class="col-sm-3">
-            Vaccine Name
-        </dt>
-        <dd class="col-sm-9">
-            @Model.VaccineName
-        </dd>
+        <dl class="crud-details">
 
-        <dt class="col-sm-3">
-            Date Administered
-        </dt>
-        <dd class="col-sm-9">
-            @Model.DateAdministered.ToString("dd/MM/yyyy")
-        </dd>
+            <div class="crud-detail-row">
+                <dt>Pet</dt>
+                <dd>@(Model.Pet?.Name ?? "Unknown")</dd>
+            </div>
 
-        <dt class="col-sm-3">
-            Next Dose Date
-        </dt>
-        <dd class="col-sm-9">
-            @Model.NextDoseDate.ToString("dd/MM/yyyy")
-        </dd>
+            <div class="crud-detail-row">
+                <dt>Vaccine Name</dt>
+                <dd>@Model.VaccineName</dd>
+            </div>
 
-        <dt class="col-sm-3">
-            Next Dose Status
-        </dt>
-        <dd class="col-sm-9">
+            <div class="crud-detail-row">
+                <dt>Date Administered</dt>
+                <dd>@Model.DateAdministered.ToString("dd/MM/yyyy")</dd>
+            </div>
 
-            @if (Model.NextDoseDate.Date < DateTime.Today)
-            {
-                <span class="badge bg-danger">
-                    Overdue
-                </span>
-            }
-            else if (Model.NextDoseDate.Date == DateTime.Today)
-            {
-                <span class="badge bg-warning text-dark">
-                    Due Today
-                </span>
-            }
-            else
-            {
-                <span class="badge bg-success">
-                    Scheduled
-                </span>
-            }
+            <div class="crud-detail-row">
+                <dt>Next Dose Date</dt>
+                <dd>@Model.NextDoseDate.ToString("dd/MM/yyyy")</dd>
+            </div>
 
-        </dd>
+            <div class="crud-detail-row">
+                <dt>Next Dose Status</dt>
+                <dd>
+                    @if (Model.NextDoseDate.Date < DateTime.Today)
+                    {
+                        <span class="management-status inactive">Overdue</span>
+                    }
+                    else if (Model.NextDoseDate.Date == DateTime.Today)
+                    {
+                        <span class="badge bg-warning text-dark">Due Today</span>
+                    }
+                    else
+                    {
+                        <span class="management-status active">Upcoming</span>
+                    }
+                </dd>
+            </div>
 
-    </dl>
-</div>
+        </dl>
 
-<div>
-    <a asp-action="Edit"
-       asp-route-id="@Model.Id"
-       class="btn btn-primary">
-        Edit
-    </a>
+        <div class="crud-actions">
 
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Back to List
-    </a>
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-success">
+                Edit
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to List
+            </a>
+
+        </div>
+
+    </div>
 </div>

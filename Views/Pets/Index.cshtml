@@ -1,70 +1,133 @@
 @model IEnumerable<VeterinerKlinigiRandevuTakip.Models.Pet>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "My Pets";
+    var pets = Model.ToList();
 }
 
-<h1>Pets</h1>
+<div class="container management-page">
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Add New Pet</a>
-</p>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">PET MANAGEMENT</span>
+            <h1>My Pets</h1>
+            <p>Manage your registered pets and their information.</p>
+        </div>
 
-<div class="table-responsive">
-    <table class="table">
-        <thead>
-            <tr>
-                <th>
-                    @Html.DisplayNameFor(model => model.Name)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.Species)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.Breed)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.BirthDate)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.WeightKg)
-                </th>
-                <th>
-                    @Html.DisplayNameFor(model => model.PhotoPath)
-                </th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        <a asp-action="Create"
+           class="btn btn-success management-create">
+            + Add New Pet
+        </a>
+    </div>
 
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Name)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Species)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.Breed)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.BirthDate)
-                    </td>
-                    <td>
-                        @Html.DisplayFor(modelItem => item.WeightKg)
-                    </td>
-                    <td>
-                        @(string.IsNullOrEmpty(item.PhotoPath) ? "No Photo" : item.PhotoPath)
-                    </td>
-                    <td>
-                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                        <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="management-summary">
+        <div>
+            <span>Total Registered Pets</span>
+            <h3>@pets.Count</h3>
+        </div>
+
+        <div>
+            <span>Dogs</span>
+            <h3>@pets.Count(p => p.Species.ToLower() == "dog")</h3>
+        </div>
+
+        <div>
+            <span>Cats</span>
+            <h3>@pets.Count(p => p.Species.ToLower() == "cat")</h3>
+        </div>
+    </div>
+
+    <div class="management-table-card">
+
+        <div class="management-table-heading">
+            <div>
+                <h3>Registered Pets</h3>
+                <p>Your pets and their basic information.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table management-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Name</th>
+                        <th>Species</th>
+                        <th>Breed</th>
+                        <th>Birth Date</th>
+                        <th>Weight</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (!pets.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="management-empty">
+                                You have not registered any pets yet.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in pets)
+                        {
+                            <tr>
+
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(item.PhotoPath))
+                                    {
+                                        <img src="@Url.Content(item.PhotoPath)"
+                                             alt="@item.Name"
+                                             style="width:48px;height:48px;object-fit:cover;border-radius:9px;" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No Photo</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <strong class="management-name">
+                                        @item.Name
+                                    </strong>
+                                </td>
+
+                                <td>@item.Species</td>
+
+                                <td>@item.Breed</td>
+
+                                <td>@item.BirthDate.ToString("dd/MM/yyyy")</td>
+
+                                <td>@item.WeightKg.ToString("0.00") kg</td>
+
+                                <td>
+                                    <div class="management-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="action-link view">Details</a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="action-link edit">Edit</a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="action-link delete">Delete</a>
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
 </div>

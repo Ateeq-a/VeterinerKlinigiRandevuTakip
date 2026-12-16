@@ -1,68 +1,165 @@
 @model IEnumerable<VeterinerKlinigiRandevuTakip.Models.Service>
 
 @{
-    ViewData["Title"] = "Services";
+    ViewData["Title"] = "Service Management";
+
+    var services = Model.ToList();
+
+    var totalServices = services.Count;
+    var activeServices = services.Count(s => s.IsActive);
+    var inactiveServices = totalServices - activeServices;
+
+    var averagePrice = totalServices > 0
+        ? services.Average(s => s.Price)
+        : 0;
 }
 
-<h1>Services</h1>
+<div class="container management-page">
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">
-        Add New Service
-    </a>
-</p>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Service Management</h1>
+            <p>Manage veterinary services, prices and clinic assignments.</p>
+        </div>
 
-<table class="table table-striped table-bordered align-middle">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Description</th>
-            <th>Duration</th>
-            <th>Price</th>
-            <th>Clinic</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+        <a asp-action="Create"
+           class="btn btn-success management-create">
+            + Add New Service
+        </a>
+    </div>
 
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.Name</td>
+    <div class="management-summary">
 
-                <td>@item.Description</td>
+        <div>
+            <span>Total Services</span>
+            <h3>@totalServices</h3>
+        </div>
 
-                <td>@item.DurationMinutes min</td>
+        <div>
+            <span>Active Services</span>
+            <h3>@activeServices</h3>
+        </div>
 
-                <td>@item.Price.ToString("N2")</td>
+        <div>
+            <span>Inactive Services</span>
+            <h3>@inactiveServices</h3>
+        </div>
 
-                <td>
-                    @(item.Clinic?.Name ?? "Not assigned")
-                </td>
+        <div>
+            <span>Average Price</span>
+            <h3>@averagePrice.ToString("N2")</h3>
+        </div>
 
-                <td>
-                    @if (item.IsActive)
+    </div>
+
+    <div class="management-table-card">
+
+        <div class="management-table-heading">
+            <div>
+                <h3>All Services</h3>
+                <p>Service descriptions, prices and clinic information.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table management-table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Service Name</th>
+                        <th>Description</th>
+                        <th>Duration</th>
+                        <th>Price</th>
+                        <th>Clinic</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (!services.Any())
                     {
-                        <span class="badge bg-success">Active</span>
+                        <tr>
+                            <td colspan="7" class="management-empty">
+                                No services have been registered yet.
+                            </td>
+                        </tr>
                     }
                     else
                     {
-                        <span class="badge bg-secondary">Inactive</span>
-                    }
-                </td>
+                        @foreach (var item in services)
+                        {
+                            <tr>
 
-                <td>
-                    <a asp-action="Edit"
-                       asp-route-id="@item.Id">Edit</a>
-                    |
-                    <a asp-action="Details"
-                       asp-route-id="@item.Id">Details</a>
-                    |
-                    <a asp-action="Delete"
-                       asp-route-id="@item.Id">Delete</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                                <td>
+                                    <strong class="management-name">
+                                        @item.Name
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(item.Description)
+                                        ? "No description"
+                                        : item.Description)
+                                </td>
+
+                                <td>@item.DurationMinutes min</td>
+
+                                <td>@item.Price.ToString("N2")</td>
+
+                                <td>@(item.Clinic?.Name ?? "Not assigned")</td>
+
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="management-status active">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="management-status inactive">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="management-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="action-link view">
+                                            Details
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="action-link edit">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="action-link delete">
+                                            Delete
+                                        </a>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>

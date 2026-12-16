@@ -1,66 +1,106 @@
 @model VeterinerKlinigiRandevuTakip.Models.Veterinarian
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Add Veterinarian";
 }
 
-<h1>Create</h1>
+<div class="container management-page crud-page">
 
-<h4>Veterinarian</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Add Veterinarian</h1>
+            <p>Register a veterinarian in the clinic system.</p>
+        </div>
+    </div>
 
-            <div class="form-group">
-                <label asp-for="FullName" class="control-label"></label>
-                <input asp-for="FullName" class="form-control" />
-                <span asp-validation-for="FullName" class="text-danger"></span>
+    <div class="management-table-card crud-card">
+
+        <div class="crud-card-heading">
+            <h2>Veterinarian Information</h2>
+            <p>Enter the veterinarian's professional and contact details.</p>
+        </div>
+
+        <form asp-action="Create" method="post" class="crud-form">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <div class="crud-form-grid">
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="FullName" class="form-label">Full Name</label>
+                    <input asp-for="FullName"
+                           class="form-control"
+                           placeholder="Enter full name" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="Specialization" class="form-label">Specialization</label>
+                    <input asp-for="Specialization"
+                           class="form-control"
+                           placeholder="Enter specialization" />
+                    <span asp-validation-for="Specialization" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                    <input asp-for="PhoneNumber"
+                           class="form-control"
+                           placeholder="Enter phone number" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control"
+                           placeholder="Enter email address" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="ClinicId" class="form-label">Clinic</label>
+                    <select asp-for="ClinicId"
+                            asp-items="ViewBag.ClinicId"
+                            class="form-select">
+                        <option value="">-- Select Clinic --</option>
+                    </select>
+                    <span asp-validation-for="ClinicId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label class="form-label d-block">Account Status</label>
+                    <div class="form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label">
+                            Active Veterinarian
+                        </label>
+                    </div>
+                </div>
+
             </div>
 
-            <div class="form-group">
-                <label asp-for="Specialization" class="control-label"></label>
-                <input asp-for="Specialization" class="form-control" />
-                <span asp-validation-for="Specialization" class="text-danger"></span>
+            <div class="alert alert-info">
+                A veterinarian login account can be linked later through the Edit page.
             </div>
 
-            <div class="form-group">
-                <label asp-for="PhoneNumber" class="control-label"></label>
-                <input asp-for="PhoneNumber" class="form-control" />
-                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-success">
+                    Create Veterinarian
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Back to List
+                </a>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="ClinicId" class="control-label"></label>
-                <input asp-for="ClinicId" class="form-control" />
-                <span asp-validation-for="ClinicId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Clinic" class="control-label"></label>
-                <input asp-for="Clinic" class="form-control" />
-                <span asp-validation-for="Clinic" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="IsActive" class="control-label"></label>
-                <input asp-for="IsActive" class="form-check-input" />
-                <span asp-validation-for="IsActive" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

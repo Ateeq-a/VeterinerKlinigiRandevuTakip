@@ -2,117 +2,127 @@
 
 @{
     ViewData["Title"] = "Clinic Working Hours";
+
+    var schedules = Model.ToList();
+    var totalRecords = schedules.Count;
+    var openDays = schedules.Count(x => !x.IsClosed);
+    var closedDays = schedules.Count(x => x.IsClosed);
 }
 
-<h1>Clinic Working Hours</h1>
+<div class="container management-page">
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">
-        Add Working Hours
-    </a>
-</p>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Clinic Working Hours</h1>
+            <p>Manage clinic opening hours and weekly schedules.</p>
+        </div>
 
-<div class="table-responsive">
+        <a asp-action="Create" class="btn btn-success management-create">
+            + Add Working Hours
+        </a>
+    </div>
 
-    <table class="table table-striped table-bordered align-middle">
+    <div class="management-summary">
+        <div>
+            <span>Total Schedule Records</span>
+            <h3>@totalRecords</h3>
+        </div>
 
-        <thead>
-            <tr>
-                <th>Clinic</th>
-                <th>Day</th>
-                <th>Opening Time</th>
-                <th>Closing Time</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        <div>
+            <span>Open Days</span>
+            <h3>@openDays</h3>
+        </div>
 
-        <tbody>
+        <div>
+            <span>Closed Days</span>
+            <h3>@closedDays</h3>
+        </div>
+    </div>
 
-            @if (!Model.Any())
-            {
-                <tr>
-                    <td colspan="6" class="text-center">
-                        No working hours found.
-                    </td>
-                </tr>
-            }
-            else
-            {
-                @foreach (var item in Model)
-                {
+    <div class="management-table-card">
+
+        <div class="management-table-heading">
+            <div>
+                <h3>Weekly Clinic Schedule</h3>
+                <p>Opening hours and closure information for each clinic.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table management-table align-middle">
+                <thead>
                     <tr>
-                        <td>
-                            @(item.Clinic?.Name ?? "Unknown Clinic")
-                        </td>
-
-                        <td>
-                            @item.DayOfWeek
-                        </td>
-
-                        <td>
-                            @if (item.IsClosed)
-                            {
-                                <span>--</span>
-                            }
-                            else
-                            {
-                                @item.OpeningTime.ToString("HH:mm")
-                            }
-                        </td>
-
-                        <td>
-                            @if (item.IsClosed)
-                            {
-                                <span>--</span>
-                            }
-                            else
-                            {
-                                @item.ClosingTime.ToString("HH:mm")
-                            }
-                        </td>
-
-                        <td>
-                            @if (item.IsClosed)
-                            {
-                                <span class="badge bg-danger">
-                                    Closed
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-success">
-                                    Open
-                                </span>
-                            }
-                        </td>
-
-                        <td>
-                            <a asp-action="Edit"
-                               asp-route-id="@item.Id">
-                                Edit
-                            </a>
-
-                            |
-
-                            <a asp-action="Details"
-                               asp-route-id="@item.Id">
-                                Details
-                            </a>
-
-                            |
-
-                            <a asp-action="Delete"
-                               asp-route-id="@item.Id">
-                                Delete
-                            </a>
-                        </td>
+                        <th>Clinic</th>
+                        <th>Day</th>
+                        <th>Opening Time</th>
+                        <th>Closing Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
-                }
-            }
+                </thead>
 
-        </tbody>
+                <tbody>
+                    @if (!schedules.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="management-empty">
+                                No working-hours records found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in schedules)
+                        {
+                            <tr>
+                                <td>
+                                    <strong class="management-name">
+                                        @(item.Clinic?.Name ?? "Unknown Clinic")
+                                    </strong>
+                                </td>
 
-    </table>
+                                <td>@item.DayOfWeek</td>
 
+                                <td>
+                                    @(item.IsClosed ? "--" : item.OpeningTime.ToString("HH:mm"))
+                                </td>
+
+                                <td>
+                                    @(item.IsClosed ? "--" : item.ClosingTime.ToString("HH:mm"))
+                                </td>
+
+                                <td>
+                                    @if (item.IsClosed)
+                                    {
+                                        <span class="management-status inactive">Closed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="management-status active">Open</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="management-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="action-link view">Details</a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="action-link edit">Edit</a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="action-link delete">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>

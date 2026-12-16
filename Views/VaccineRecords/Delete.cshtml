@@ -4,90 +4,91 @@
     ViewData["Title"] = "Delete Vaccine Record";
 }
 
-<h1>Delete Vaccine Record</h1>
+<div class="container management-page crud-page">
 
-<h4>Are you sure you want to delete this vaccine record?</h4>
-<hr />
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">PET HEALTH</span>
+            <h1>Delete Vaccine Record</h1>
+            <p>Review this action before continuing.</p>
+        </div>
+    </div>
 
-<div class="alert alert-warning">
-    This action will permanently delete the vaccine record.
+    <div class="management-table-card crud-card">
+
+        <div class="alert alert-warning crud-warning">
+            This permanently deletes the vaccination record from the pet's health history.
+        </div>
+
+        <div class="crud-card-heading">
+            <h2>Record to be deleted</h2>
+        </div>
+
+        <dl class="crud-details">
+
+            <div class="crud-detail-row">
+                <dt>Pet</dt>
+                <dd>@(Model.Pet?.Name ?? "Unknown")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Vaccine Name</dt>
+                <dd>@Model.VaccineName</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Date Administered</dt>
+                <dd>@Model.DateAdministered.ToString("dd/MM/yyyy")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Next Dose Date</dt>
+                <dd>@Model.NextDoseDate.ToString("dd/MM/yyyy")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Next Dose Status</dt>
+                <dd>
+                    @if (Model.NextDoseDate.Date < DateTime.Today)
+                    {
+                        <span class="management-status inactive">Overdue</span>
+                    }
+                    else if (Model.NextDoseDate.Date == DateTime.Today)
+                    {
+                        <span class="badge bg-warning text-dark">Due Today</span>
+                    }
+                    else
+                    {
+                        <span class="management-status active">Upcoming</span>
+                    }
+                </dd>
+            </div>
+
+        </dl>
+
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <div class="crud-actions">
+
+                <button type="submit" class="btn btn-danger">
+                    Confirm Delete
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
 </div>
-
-<div>
-    <h4>Vaccination Information</h4>
-
-    <dl class="row">
-
-        <dt class="col-sm-3">
-            Pet
-        </dt>
-        <dd class="col-sm-9">
-            @(Model.Pet?.Name ?? "Unknown")
-        </dd>
-
-        <dt class="col-sm-3">
-            Vaccine Name
-        </dt>
-        <dd class="col-sm-9">
-            @Model.VaccineName
-        </dd>
-
-        <dt class="col-sm-3">
-            Date Administered
-        </dt>
-        <dd class="col-sm-9">
-            @Model.DateAdministered.ToString("dd/MM/yyyy")
-        </dd>
-
-        <dt class="col-sm-3">
-            Next Dose Date
-        </dt>
-        <dd class="col-sm-9">
-            @Model.NextDoseDate.ToString("dd/MM/yyyy")
-        </dd>
-
-        <dt class="col-sm-3">
-            Next Dose Status
-        </dt>
-        <dd class="col-sm-9">
-
-            @if (Model.NextDoseDate.Date < DateTime.Today)
-            {
-                <span class="badge bg-danger">
-                    Overdue
-                </span>
-            }
-            else if (Model.NextDoseDate.Date == DateTime.Today)
-            {
-                <span class="badge bg-warning text-dark">
-                    Due Today
-                </span>
-            }
-            else
-            {
-                <span class="badge bg-success">
-                    Scheduled
-                </span>
-            }
-
-        </dd>
-
-    </dl>
-</div>
-
-<form asp-action="Delete"
-      asp-route-id="@Model.Id"
-      method="post">
-
-    <input type="hidden" asp-for="Id" />
-
-    <button type="submit" class="btn btn-danger">
-        Delete
-    </button>
-
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Back to List
-    </a>
-
-</form>

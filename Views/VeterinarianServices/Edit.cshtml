@@ -4,56 +4,83 @@
     ViewData["Title"] = "Edit Service Assignment";
 }
 
-<h1>Edit Service Assignment</h1>
-<h4>Update Veterinarian Service</h4>
-<hr />
+<div class="container management-page crud-page">
 
-<div class="row">
-    <div class="col-md-6">
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Edit Service Assignment</h1>
+            <p>Update the veterinarian and assigned service.</p>
+        </div>
+    </div>
+
+    <div class="management-table-card crud-card">
+
+        <div class="crud-card-heading">
+            <h2>Assignment Information</h2>
+            <p>Modify the existing service assignment.</p>
+        </div>
+
         <form asp-action="Edit"
               asp-route-id="@Model.Id"
-              method="post">
+              method="post"
+              class="crud-form">
 
             <div asp-validation-summary="ModelOnly"
-                 class="text-danger mb-3"></div>
+                 class="alert alert-danger"></div>
 
             <input type="hidden" asp-for="Id" />
 
-            <div class="mb-3">
-                <label asp-for="VeterinarianId"
-                       class="form-label">Veterinarian</label>
+            <div class="crud-form-grid">
 
-                <select asp-for="VeterinarianId"
-                        asp-items="ViewBag.VeterinarianId"
-                        class="form-select">
-                    <option value="">-- Select Veterinarian --</option>
-                </select>
+                <div class="mb-3 crud-field">
+                    <label asp-for="VeterinarianId" class="form-label">
+                        Veterinarian
+                    </label>
 
-                <span asp-validation-for="VeterinarianId"
-                      class="text-danger"></span>
+                    <select asp-for="VeterinarianId"
+                            asp-items="ViewBag.VeterinarianId"
+                            class="form-select">
+                        <option value="">-- Select Veterinarian --</option>
+                    </select>
+
+                    <span asp-validation-for="VeterinarianId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="ServiceId" class="form-label">
+                        Service
+                    </label>
+
+                    <select asp-for="ServiceId"
+                            asp-items="ViewBag.ServiceId"
+                            class="form-select">
+                        <option value="">-- Select Service --</option>
+                    </select>
+
+                    <span asp-validation-for="ServiceId"
+                          class="text-danger"></span>
+                </div>
+
             </div>
 
-            <div class="mb-3">
-                <label asp-for="ServiceId"
-                       class="form-label">Service</label>
-
-                <select asp-for="ServiceId"
-                        asp-items="ViewBag.ServiceId"
-                        class="form-select">
-                    <option value="">-- Select Service --</option>
-                </select>
-
-                <span asp-validation-for="ServiceId"
-                      class="text-danger"></span>
+            <div class="alert alert-info">
+                The veterinarian and service must belong to the same active clinic.
+                The same service cannot be assigned twice to the same veterinarian.
             </div>
 
-            <button type="submit" class="btn btn-primary">
-                Save Changes
-            </button>
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-success">
+                    Save Changes
+                </button>
 
-            <a asp-action="Index" class="btn btn-secondary">
-                Back to List
-            </a>
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Back to List
+                </a>
+            </div>
+
         </form>
     </div>
 </div>

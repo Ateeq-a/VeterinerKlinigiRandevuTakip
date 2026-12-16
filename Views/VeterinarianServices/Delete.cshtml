@@ -4,38 +4,84 @@
     ViewData["Title"] = "Delete Service Assignment";
 }
 
-<h1>Delete Service Assignment</h1>
-<h4>Are you sure you want to remove this assignment?</h4>
-<hr />
+<div class="container management-page crud-page">
 
-<div class="alert alert-warning">
-    This will remove the connection between the
-    veterinarian and the service.
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Delete Service Assignment</h1>
+            <p>Review the assignment before permanently deleting it.</p>
+        </div>
+    </div>
+
+    <div class="management-table-card crud-card">
+
+        <div class="alert alert-warning">
+            <strong>Warning!</strong>
+            This action permanently removes the service assignment.
+            It does not delete the veterinarian or the service itself.
+        </div>
+
+        <div class="crud-card-heading">
+            <h2>Assignment Information</h2>
+        </div>
+
+        <dl class="crud-details">
+
+            <div class="crud-detail-row">
+                <dt>Veterinarian</dt>
+                <dd>@(Model.Veterinarian?.FullName ?? "Unknown")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Specialization</dt>
+                <dd>@(Model.Veterinarian?.Specialization ?? "Not provided")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Service</dt>
+                <dd>@(Model.Service?.Name ?? "Unknown")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Clinic</dt>
+                <dd>@(Model.Service?.Clinic?.Name ?? "Not available")</dd>
+            </div>
+
+            <div class="crud-detail-row">
+                <dt>Service Price</dt>
+                <dd>
+                    @(Model.Service == null
+                        ? "Not available"
+                        : Model.Service.Price.ToString("N2"))
+                </dd>
+            </div>
+
+        </dl>
+
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <div class="crud-actions">
+
+                <button type="submit" class="btn btn-danger">
+                    Confirm Delete
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
 </div>
-
-<dl class="row">
-    <dt class="col-sm-3">Veterinarian</dt>
-    <dd class="col-sm-9">
-        @(Model.Veterinarian?.FullName ?? "Unknown")
-    </dd>
-
-    <dt class="col-sm-3">Service</dt>
-    <dd class="col-sm-9">
-        @(Model.Service?.Name ?? "Unknown")
-    </dd>
-</dl>
-
-<form asp-action="Delete"
-      asp-route-id="@Model.Id"
-      method="post">
-
-    <input type="hidden" asp-for="Id" />
-
-    <button type="submit" class="btn btn-danger">
-        Delete Assignment
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Back to List
-    </a>
-</form>

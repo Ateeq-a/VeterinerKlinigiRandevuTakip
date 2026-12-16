@@ -4,151 +4,121 @@
     ViewData["Title"] = "Edit Veterinarian";
 }
 
-<h1>Edit Veterinarian</h1>
+<div class="container management-page crud-page">
 
-<h4>Veterinarian Information</h4>
-<hr />
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ADMINISTRATION</span>
+            <h1>Edit Veterinarian</h1>
+            <p>Update professional details and login account assignment.</p>
+        </div>
+    </div>
 
-<div class="row">
-    <div class="col-md-6">
+    <div class="management-table-card crud-card">
 
-        <form asp-action="Edit" method="post">
+        <div class="crud-card-heading">
+            <h2>Veterinarian Information</h2>
+            <p>Update the veterinarian's details and account connection.</p>
+        </div>
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post"
+              class="crud-form">
 
             <div asp-validation-summary="ModelOnly"
-                 class="text-danger"></div>
+                 class="alert alert-danger"></div>
 
             <input type="hidden" asp-for="Id" />
 
-            <div class="mb-3">
-                <label asp-for="FullName"
-                       class="form-label"></label>
+            <div class="crud-form-grid">
 
-                <input asp-for="FullName"
-                       class="form-control" />
-
-                <span asp-validation-for="FullName"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Specialization"
-                       class="form-label"></label>
-
-                <input asp-for="Specialization"
-                       class="form-control" />
-
-                <span asp-validation-for="Specialization"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="PhoneNumber"
-                       class="form-label"></label>
-
-                <input asp-for="PhoneNumber"
-                       class="form-control" />
-
-                <span asp-validation-for="PhoneNumber"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Email"
-                       class="form-label"></label>
-
-                <input asp-for="Email"
-                       class="form-control" />
-
-                <span asp-validation-for="Email"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="ClinicId"
-                       class="form-label">
-                    Clinic
-                </label>
-
-                <select asp-for="ClinicId"
-                        class="form-select"
-                        asp-items="ViewBag.ClinicId">
-                    <option value="">
-                        -- Select Clinic --
-                    </option>
-                </select>
-
-                <span asp-validation-for="ClinicId"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="form-check mb-4">
-                <input asp-for="IsActive"
-                       class="form-check-input" />
-
-                <label asp-for="IsActive"
-                       class="form-check-label"></label>
-            </div>
-
-            <hr />
-
-            <h4>Login Account</h4>
-
-            <div class="mb-3">
-                <label asp-for="IdentityUserId"
-                       class="form-label">
-                    Veterinarian Login Account
-                </label>
-
-                <select asp-for="IdentityUserId"
-                        class="form-select"
-                        asp-items="ViewBag.IdentityUsers">
-                    <option value="">
-                        -- No Account Linked --
-                    </option>
-                </select>
-
-                <span asp-validation-for="IdentityUserId"
-                      class="text-danger"></span>
-
-                <div class="form-text">
-                    Select a registered user account to link
-                    it to this veterinarian.
-
-                    The selected account will receive
-                    the Veterinarian role.
-
-                    Admin accounts and accounts already
-                    linked to another veterinarian
-                    cannot be selected.
+                <div class="mb-3 crud-field">
+                    <label asp-for="FullName" class="form-label">Full Name</label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
                 </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="Specialization" class="form-label">Specialization</label>
+                    <input asp-for="Specialization" class="form-control" />
+                    <span asp-validation-for="Specialization" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <input asp-for="Email" type="email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="ClinicId" class="form-label">Clinic</label>
+                    <select asp-for="ClinicId"
+                            asp-items="ViewBag.ClinicId"
+                            class="form-select">
+                        <option value="">-- Select Clinic --</option>
+                    </select>
+                    <span asp-validation-for="ClinicId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label class="form-label d-block">Account Status</label>
+                    <div class="form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label">
+                            Active Veterinarian
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="IdentityUserId" class="form-label">
+                        Login Account
+                    </label>
+
+                    <select asp-for="IdentityUserId"
+                            asp-items="ViewBag.IdentityUsers"
+                            class="form-select">
+                        <option value="">-- No Account Linked --</option>
+                    </select>
+
+                    <span asp-validation-for="IdentityUserId"
+                          class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Select an available user account to assign the Veterinarian role.
+                        Selecting no account unlinks the current account.
+                    </small>
+                </div>
+
             </div>
 
             <div class="alert alert-info">
-                <strong>Note:</strong>
-                You can leave the account unlinked
-                and assign it later.
+                <strong>Account management:</strong>
+                The system automatically assigns the Veterinarian role to the selected account.
+                When an account is replaced or unlinked, its previous Veterinarian role is revoked.
             </div>
 
-            <div class="mt-4">
-                <button type="submit"
-                        class="btn btn-primary">
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-success">
                     Save Changes
                 </button>
 
-                <a asp-action="Index"
-                   class="btn btn-secondary">
+                <a asp-action="Index" class="btn btn-outline-secondary">
                     Back to List
                 </a>
             </div>
 
         </form>
-
     </div>
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync(
-            "_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

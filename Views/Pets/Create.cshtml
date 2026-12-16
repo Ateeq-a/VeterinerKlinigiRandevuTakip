@@ -1,70 +1,98 @@
 @model VeterinerKlinigiRandevuTakip.Models.Pet
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Add New Pet";
 }
 
-<h1>Create</h1>
+<div class="container management-page crud-page">
 
-<h4>Pet</h4>
-<hr />
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">PET MANAGEMENT</span>
+            <h1>Add New Pet</h1>
+            <p>Register your pet in the VetCare system.</p>
+        </div>
+    </div>
 
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create" method="post">
+    <div class="management-table-card crud-card">
 
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="crud-card-heading">
+            <h2>Pet Information</h2>
+            <p>Enter your pet's basic information.</p>
+        </div>
 
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+        <form asp-action="Create" method="post" class="crud-form">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"></div>
+
+            <div class="crud-form-grid">
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="Name" class="form-label">Pet Name</label>
+                    <input asp-for="Name" class="form-control"
+                           placeholder="Enter pet name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="Species" class="form-label">Species</label>
+                    <input asp-for="Species" class="form-control"
+                           placeholder="e.g. Dog, Cat" />
+                    <span asp-validation-for="Species" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="Breed" class="form-label">Breed</label>
+                    <input asp-for="Breed" class="form-control"
+                           placeholder="Enter breed" />
+                    <span asp-validation-for="Breed" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="BirthDate" class="form-label">Birth Date</label>
+                    <input asp-for="BirthDate" type="date"
+                           class="form-control"
+                           asp-format="{0:yyyy-MM-dd}" />
+                    <span asp-validation-for="BirthDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="WeightKg" class="form-label">Weight (kg)</label>
+                    <input asp-for="WeightKg" type="number"
+                           step="0.01" min="0.01" max="1000"
+                           class="form-control"
+                           placeholder="Enter weight" />
+                    <span asp-validation-for="WeightKg" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 crud-field">
+                    <label asp-for="PhotoPath" class="form-label">Photo URL / Path</label>
+                    <input asp-for="PhotoPath" class="form-control"
+                           placeholder="Enter image path (optional)" />
+                    <span asp-validation-for="PhotoPath" class="text-danger"></span>
+                </div>
+
             </div>
 
-            <div class="form-group">
-                <label asp-for="Species" class="control-label"></label>
-                <input asp-for="Species" class="form-control" />
-                <span asp-validation-for="Species" class="text-danger"></span>
+            <div class="alert alert-info">
+                Your pet will automatically be assigned to your logged-in account.
             </div>
 
-            <div class="form-group">
-                <label asp-for="Breed" class="control-label"></label>
-                <input asp-for="Breed" class="form-control" />
-                <span asp-validation-for="Breed" class="text-danger"></span>
-            </div>
+            <div class="crud-actions">
+                <button type="submit" class="btn btn-success">
+                    Register Pet
+                </button>
 
-            <div class="form-group">
-                <label asp-for="BirthDate" class="control-label"></label>
-                <input asp-for="BirthDate" class="form-control" />
-                <span asp-validation-for="BirthDate" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="WeightKg" class="control-label"></label>
-                <input asp-for="WeightKg" class="form-control" />
-                <span asp-validation-for="WeightKg" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="PhotoPath" class="control-label"></label>
-                <input asp-for="PhotoPath" class="form-control" />
-                <span asp-validation-for="PhotoPath" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    Back to My Pets
+                </a>
             </div>
 
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

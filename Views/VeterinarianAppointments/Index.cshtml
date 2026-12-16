@@ -2,150 +2,210 @@
 
 @{
     ViewData["Title"] = "My Appointments";
+
+    var appointments = Model?.ToList()
+        ?? new List<VeterinerKlinigiRandevuTakip.Models.Appointment>();
+
+    var totalAppointments = appointments.Count;
+    var pendingAppointments = appointments.Count(a => a.Status == "Pending");
+    var confirmedAppointments = appointments.Count(a => a.Status == "Confirmed");
+    var completedAppointments = appointments.Count(a => a.Status == "Completed");
+    var rejectedAppointments = appointments.Count(a => a.Status == "Rejected");
 }
 
-<div class="container mt-4">
+<div class="container management-page">
 
-    <h1>My Appointments</h1>
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">VETERINARIAN PORTAL</span>
+            <h1>My Appointments</h1>
+            <p>Review and manage appointments assigned to you.</p>
+        </div>
+    </div>
 
-    <p class="text-muted">
-        View and manage appointments assigned to you.
-    </p>
+    <div class="management-summary">
 
-    <hr />
+        <div>
+            <span>Total Appointments</span>
+            <h3>@totalAppointments</h3>
+        </div>
 
-    <div class="table-responsive">
+        <div>
+            <span>Pending</span>
+            <h3>@pendingAppointments</h3>
+        </div>
 
-        <table class="table table-striped table-bordered align-middle">
+        <div>
+            <span>Confirmed</span>
+            <h3>@confirmedAppointments</h3>
+        </div>
 
-            <thead class="table-dark">
-                <tr>
-                    <th>Pet</th>
-                    <th>Service</th>
-                    <th>Date & Time</th>
-                    <th>Duration</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+        <div>
+            <span>Completed</span>
+            <h3>@completedAppointments</h3>
+        </div>
 
-            <tbody>
+        <div>
+            <span>Rejected</span>
+            <h3>@rejectedAppointments</h3>
+        </div>
 
-                @if (Model == null || !Model.Any())
-                {
+    </div>
+
+    <div class="management-table-card">
+
+        <div class="management-table-heading">
+            <div>
+                <h3>Assigned Appointments</h3>
+                <p>Review patient information and manage appointment requests.</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table management-table align-middle">
+
+                <thead>
                     <tr>
-                        <td colspan="7" class="text-center p-4">
-                            You have no appointments.
-                        </td>
+                        <th>Pet</th>
+                        <th>Service</th>
+                        <th>Date & Time</th>
+                        <th>Duration</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
-                }
-                else
-                {
-                    @foreach (var item in Model)
+                </thead>
+
+                <tbody>
+
+                    @if (!appointments.Any())
                     {
                         <tr>
-                            <td>
-                                @(item.Pet?.Name ?? "Unknown")
-                            </td>
-
-                            <td>
-                                @(item.Service?.Name ?? "Unknown")
-                            </td>
-
-                            <td>
-                                @item.AppointmentDate.ToString("dd/MM/yyyy HH:mm")
-                            </td>
-
-                            <td>
-                                @item.DurationMinutes min
-                            </td>
-
-                            <td>
-                                @item.Price.ToString("N2")
-                            </td>
-
-                            <td>
-                                @if (item.Status == "Pending")
-                                {
-                                    <span class="badge bg-warning text-dark">
-                                        Pending
-                                    </span>
-                                }
-                                else if (item.Status == "Confirmed")
-                                {
-                                    <span class="badge bg-success">
-                                        Confirmed
-                                    </span>
-                                }
-                                else if (item.Status == "Completed")
-                                {
-                                    <span class="badge bg-primary">
-                                        Completed
-                                    </span>
-                                }
-                                else if (item.Status == "Rejected")
-                                {
-                                    <span class="badge bg-danger">
-                                        Rejected
-                                    </span>
-                                }
-                                else if (item.Status == "Cancelled")
-                                {
-                                    <span class="badge bg-secondary">
-                                        Cancelled
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-info text-dark">
-                                        @item.Status
-                                    </span>
-                                }
-                            </td>
-
-                            <td>
-                                <a asp-action="Details"
-                                   asp-route-id="@item.Id"
-                                   class="btn btn-sm btn-info mb-1">
-                                    Details
-                                </a>
-
-                                @if (item.Status == "Pending")
-                                {
-                                    <form asp-action="Confirm"
-                                          asp-route-id="@item.Id"
-                                          method="post"
-                                          class="d-inline">
-
-                                        <button type="submit"
-                                                class="btn btn-sm btn-success mb-1">
-                                            Confirm
-                                        </button>
-
-                                    </form>
-
-                                    <form asp-action="Reject"
-                                          asp-route-id="@item.Id"
-                                          method="post"
-                                          class="d-inline">
-
-                                        <button type="submit"
-                                                class="btn btn-sm btn-danger mb-1">
-                                            Reject
-                                        </button>
-
-                                    </form>
-                                }
+                            <td colspan="7" class="management-empty">
+                                You currently have no assigned appointments.
                             </td>
                         </tr>
                     }
-                }
+                    else
+                    {
+                        @foreach (var item in appointments)
+                        {
+                            <tr>
 
-            </tbody>
+                                <td>
+                                    <strong class="management-name">
+                                        @(item.Pet?.Name ?? "Unknown")
+                                    </strong>
+                                </td>
 
-        </table>
+                                <td>
+                                    @(item.Service?.Name ?? "Unknown")
+                                </td>
 
+                                <td>
+                                    @item.AppointmentDate.ToString("dd/MM/yyyy")
+                                    <br />
+                                    <span class="text-muted">
+                                        @item.AppointmentDate.ToString("hh:mm tt")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @item.DurationMinutes min
+                                </td>
+
+                                <td>
+                                    @item.Price.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <span class="management-status inactive">
+                                            Pending
+                                        </span>
+                                    }
+                                    else if (item.Status == "Confirmed")
+                                    {
+                                        <span class="management-status active">
+                                            Confirmed
+                                        </span>
+                                    }
+                                    else if (item.Status == "Completed")
+                                    {
+                                        <span class="badge bg-primary">
+                                            Completed
+                                        </span>
+                                    }
+                                    else if (item.Status == "Rejected")
+                                    {
+                                        <span class="badge bg-danger">
+                                            Rejected
+                                        </span>
+                                    }
+                                    else if (item.Status == "Cancelled")
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Cancelled
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @item.Status
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="management-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="action-link view">
+                                            Details
+                                        </a>
+
+                                        @if (item.Status == "Pending")
+                                        {
+                                            <form asp-action="Confirm"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success">
+                                                    Confirm
+                                                </button>
+
+                                            </form>
+
+                                            <form asp-action="Reject"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-danger">
+                                                    Reject
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
     </div>
 
 </div>
