@@ -1,5 +1,4 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigiRandevuTakip.Data;
 using VeterinerKlinigiRandevuTakip.Models;
 
@@ -25,7 +24,7 @@ public sealed record VaccineScheduleResult(
     bool PetFound,
     IReadOnlyList<VaccineScheduleItem> Records);
 
-public sealed record AppointmentCreationResult(
+public sealed record AppointmentOperationResult(
     bool Success,
     string Message,
     int? AppointmentId = null);
@@ -42,12 +41,26 @@ public interface IVeterinaryClinicService
         string ownerId,
         CancellationToken cancellationToken = default);
 
-    Task<AppointmentCreationResult> CreateAppointmentAsync(
+    Task<AppointmentOperationResult> CreateAppointmentAsync(
         string ownerId,
         int petId,
         int veterinarianId,
         int serviceId,
         DateTime appointmentDate,
+        CancellationToken cancellationToken = default);
+
+    Task<AppointmentOperationResult> UpdateAppointmentAsync(
+        string ownerId,
+        int appointmentId,
+        int petId,
+        int veterinarianId,
+        int serviceId,
+        DateTime appointmentDate,
+        CancellationToken cancellationToken = default);
+
+    Task<AppointmentOperationResult> CancelAppointmentAsync(
+        string ownerId,
+        int appointmentId,
         CancellationToken cancellationToken = default);
 }
 
@@ -60,11 +73,10 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
         _context = context;
     }
 
-    public async Task<IReadOnlyList<AvailableSlotDto>>
-        GetAvailableSlotsAsync(
-            int serviceId,
-            DateOnly date,
-            CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<AvailableSlotDto>> GetAvailableSlotsAsync(
+        int serviceId,
+        DateOnly date,
+        CancellationToken cancellationToken = default)
     {
         var service = await _context.Services
             .AsNoTracking()
@@ -85,8 +97,8 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
         var workingHour = await _context.ClinicWorkingHours
             .AsNoTracking()
             .FirstOrDefaultAsync(
-                h => h.ClinicId == service.ClinicId
-                     && h.DayOfWeek == date.DayOfWeek,
+                h => h.ClinicId == service.ClinicId &&
+                     h.DayOfWeek == date.DayOfWeek,
                 cancellationToken);
 
         if (workingHour == null || workingHour.IsClosed)
@@ -104,18 +116,16 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
             .ToListAsync(cancellationToken);
 
         var result = new List<AvailableSlotDto>();
-
         DateTime dayStart = date.ToDateTime(TimeOnly.MinValue);
 
         foreach (var veterinarian in veterinarians)
         {
-            var availability =
-                await _context.VeterinarianAvailabilities
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(a =>
-                        a.VeterinarianId == veterinarian.Id &&
-                        a.DayOfWeek == date.DayOfWeek,
-                        cancellationToken);
+            var availability = await _context.VeterinarianAvailabilities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    a => a.VeterinarianId == veterinarian.Id &&
+                         a.DayOfWeek == date.DayOfWeek,
+                    cancellationToken);
 
             if (availability == null || !availability.IsAvailable)
                 continue;
@@ -164,11 +174,10 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
         return result;
     }
 
-    public async Task<VaccineScheduleResult>
-        GetVaccinationScheduleAsync(
-            string petName,
-            string ownerId,
-            CancellationToken cancellationToken = default)
+    public async Task<VaccineScheduleResult> GetVaccinationScheduleAsync(
+        string petName,
+        string ownerId,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(petName))
             return new(false, []);
@@ -203,89 +212,43 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
             .ToListAsync(cancellationToken);
 
         var petNames = pets.ToDictionary(p => p.Id, p => p.Name);
-
         DateTime today = DateTime.Today;
 
-        var items = records.Select(r =>
-            new VaccineScheduleItem(
-                r.Id,
-                petNames[r.PetId],
-                r.VaccineName,
-                r.DateAdministered,
-                r.NextDoseDate,
-                r.NextDoseDate.Date < today
-                    ? "Overdue"
-                    : r.NextDoseDate.Date == today
-                        ? "Due Today"
-                        : "Scheduled"
-            )).ToList();
+        var items = records.Select(r => new VaccineScheduleItem(
+            r.Id,
+            petNames[r.PetId],
+            r.VaccineName,
+            r.DateAdministered,
+            r.NextDoseDate,
+            r.NextDoseDate.Date < today
+                ? "Overdue"
+                : r.NextDoseDate.Date == today
+                    ? "Due Today"
+                    : "Scheduled"))
+            .ToList();
 
         return new(true, items);
     }
 
-    public async Task<AppointmentCreationResult>
-        CreateAppointmentAsync(
-            string ownerId,
-            int petId,
-            int veterinarianId,
-            int serviceId,
-            DateTime appointmentDate,
-            CancellationToken cancellationToken = default)
+    public async Task<AppointmentOperationResult> CreateAppointmentAsync(
+        string ownerId,
+        int petId,
+        int veterinarianId,
+        int serviceId,
+        DateTime appointmentDate,
+        CancellationToken cancellationToken = default)
     {
-        var pet = await _context.Pets
-            .FirstOrDefaultAsync(
-                p => p.Id == petId && p.OwnerId == ownerId,
-                cancellationToken);
-
-        if (pet == null)
-            return new(false, "The pet does not belong to this user.");
-
-        var veterinarian = await _context.Veterinarians
-            .FirstOrDefaultAsync(
-                v => v.Id == veterinarianId && v.IsActive,
-                cancellationToken);
-
-        if (veterinarian == null)
-            return new(false, "Veterinarian not found or inactive.");
-
-        var service = await _context.Services
-            .FirstOrDefaultAsync(
-                s => s.Id == serviceId && s.IsActive,
-                cancellationToken);
-
-        if (service == null || service.DurationMinutes <= 0)
-            return new(false, "Service not found or invalid.");
-
-        if (appointmentDate <= DateTime.Now)
-            return new(false, "Appointment date must be in the future.");
-
-        if (veterinarian.ClinicId != service.ClinicId)
-            return new(false, "Veterinarian and service must belong to the same clinic.");
-
-        bool clinicActive = await _context.Clinics.AnyAsync(
-            c => c.Id == service.ClinicId && c.IsActive,
-            cancellationToken);
-
-        if (!clinicActive)
-            return new(false, "The selected clinic is inactive.");
-
-        bool canPerformService =
-            await _context.VeterinarianServices.AnyAsync(
-                vs => vs.VeterinarianId == veterinarianId &&
-                      vs.ServiceId == serviceId,
-                cancellationToken);
-
-        if (!canPerformService)
-            return new(false, "Veterinarian does not provide this service.");
-
-        string? validationError = await ValidateSlotAsync(
-            veterinarian,
-            service,
+        var validation = await ValidateBookingAsync(
+            ownerId,
+            petId,
+            veterinarianId,
+            serviceId,
             appointmentDate,
+            null,
             cancellationToken);
 
-        if (validationError != null)
-            return new(false, validationError);
+        if (validation.Error != null || validation.Service == null)
+            return new(false, validation.Error ?? "Invalid appointment details.");
 
         var appointment = new Appointment
         {
@@ -293,13 +256,12 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
             VeterinarianId = veterinarianId,
             ServiceId = serviceId,
             AppointmentDate = appointmentDate,
-            DurationMinutes = service.DurationMinutes,
-            Price = service.Price,
+            DurationMinutes = validation.Service.DurationMinutes,
+            Price = validation.Service.Price,
             Status = "Pending"
         };
 
         _context.Appointments.Add(appointment);
-
         await _context.SaveChangesAsync(cancellationToken);
 
         return new(
@@ -308,14 +270,176 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
             appointment.Id);
     }
 
+    public async Task<AppointmentOperationResult> UpdateAppointmentAsync(
+        string ownerId,
+        int appointmentId,
+        int petId,
+        int veterinarianId,
+        int serviceId,
+        DateTime appointmentDate,
+        CancellationToken cancellationToken = default)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet)
+            .FirstOrDefaultAsync(
+                a => a.Id == appointmentId &&
+                     a.Pet != null &&
+                     a.Pet.OwnerId == ownerId,
+                cancellationToken);
+
+        if (appointment == null)
+            return new(false, "Appointment not found.");
+
+        if (appointment.Status != "Pending" &&
+            appointment.Status != "Confirmed")
+        {
+            return new(
+                false,
+                "Only pending or confirmed appointments can be edited.",
+                appointment.Id);
+        }
+
+        var validation = await ValidateBookingAsync(
+            ownerId,
+            petId,
+            veterinarianId,
+            serviceId,
+            appointmentDate,
+            appointment.Id,
+            cancellationToken);
+
+        if (validation.Error != null || validation.Service == null)
+        {
+            return new(
+                false,
+                validation.Error ?? "Invalid appointment details.",
+                appointment.Id);
+        }
+
+        appointment.PetId = petId;
+        appointment.VeterinarianId = veterinarianId;
+        appointment.ServiceId = serviceId;
+        appointment.AppointmentDate = appointmentDate;
+        appointment.DurationMinutes = validation.Service.DurationMinutes;
+        appointment.Price = validation.Service.Price;
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return new(true, "Appointment updated successfully.", appointment.Id);
+    }
+
+    public async Task<AppointmentOperationResult> CancelAppointmentAsync(
+        string ownerId,
+        int appointmentId,
+        CancellationToken cancellationToken = default)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet)
+            .FirstOrDefaultAsync(
+                a => a.Id == appointmentId &&
+                     a.Pet != null &&
+                     a.Pet.OwnerId == ownerId,
+                cancellationToken);
+
+        if (appointment == null)
+            return new(false, "Appointment not found.");
+
+        if (appointment.Status != "Pending" &&
+            appointment.Status != "Confirmed")
+        {
+            return new(
+                false,
+                "Only pending or confirmed appointments can be cancelled.",
+                appointment.Id);
+        }
+
+        appointment.Status = "Cancelled";
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return new(
+            true,
+            "Appointment cancelled successfully.",
+            appointment.Id);
+    }
+
+    private async Task<(Service? Service, string? Error)> ValidateBookingAsync(
+        string ownerId,
+        int petId,
+        int veterinarianId,
+        int serviceId,
+        DateTime appointmentDate,
+        int? excludedAppointmentId,
+        CancellationToken cancellationToken)
+    {
+        bool ownsPet = await _context.Pets.AnyAsync(
+            p => p.Id == petId && p.OwnerId == ownerId,
+            cancellationToken);
+
+        if (!ownsPet)
+            return (null, "The pet does not belong to this user.");
+
+        if (appointmentDate <= DateTime.Now)
+            return (null, "Appointment date must be in the future.");
+
+        var veterinarian = await _context.Veterinarians
+            .FirstOrDefaultAsync(
+                v => v.Id == veterinarianId && v.IsActive,
+                cancellationToken);
+
+        if (veterinarian == null)
+            return (null, "Veterinarian not found or inactive.");
+
+        var service = await _context.Services
+            .FirstOrDefaultAsync(
+                s => s.Id == serviceId && s.IsActive,
+                cancellationToken);
+
+        if (service == null || service.DurationMinutes <= 0)
+            return (null, "Service not found or invalid.");
+
+        if (veterinarian.ClinicId != service.ClinicId)
+            return (null, "Veterinarian and service must belong to the same clinic.");
+
+        bool clinicActive = await _context.Clinics.AnyAsync(
+            c => c.Id == service.ClinicId && c.IsActive,
+            cancellationToken);
+
+        if (!clinicActive)
+            return (null, "The selected clinic is inactive.");
+
+        bool canPerformService = await _context.VeterinarianServices.AnyAsync(
+            vs => vs.VeterinarianId == veterinarianId &&
+                  vs.ServiceId == serviceId,
+            cancellationToken);
+
+        if (!canPerformService)
+            return (null, "Veterinarian does not provide this service.");
+
+        string? slotError = await ValidateSlotAsync(
+            veterinarian,
+            service,
+            appointmentDate,
+            excludedAppointmentId,
+            cancellationToken);
+
+        if (slotError != null)
+            return (null, slotError);
+
+        return (service, null);
+    }
+
     private async Task<string?> ValidateSlotAsync(
         Veterinarian veterinarian,
         Service service,
         DateTime start,
+        int? excludedAppointmentId,
         CancellationToken cancellationToken)
     {
-        if (start > DateTime.MaxValue.AddMinutes(-service.DurationMinutes))
-            return "Invalid appointment date.";
+        if (service.DurationMinutes <= 0 ||
+            start > DateTime.MaxValue.AddMinutes(-service.DurationMinutes))
+        {
+            return "Invalid appointment date or service duration.";
+        }
 
         DateTime end = start.AddMinutes(service.DurationMinutes);
 
@@ -324,9 +448,9 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
 
         var workingHour = await _context.ClinicWorkingHours
             .AsNoTracking()
-            .FirstOrDefaultAsync(h =>
-                h.ClinicId == service.ClinicId &&
-                h.DayOfWeek == start.DayOfWeek,
+            .FirstOrDefaultAsync(
+                h => h.ClinicId == service.ClinicId &&
+                     h.DayOfWeek == start.DayOfWeek,
                 cancellationToken);
 
         if (workingHour == null || workingHour.IsClosed)
@@ -337,32 +461,37 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
 
         if (startTime < workingHour.OpeningTime ||
             endTime > workingHour.ClosingTime)
+        {
             return "Appointment is outside clinic working hours.";
+        }
 
-        var availability =
-            await _context.VeterinarianAvailabilities
-                .AsNoTracking()
-                .FirstOrDefaultAsync(a =>
-                    a.VeterinarianId == veterinarian.Id &&
-                    a.DayOfWeek == start.DayOfWeek,
-                    cancellationToken);
+        var availability = await _context.VeterinarianAvailabilities
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                a => a.VeterinarianId == veterinarian.Id &&
+                     a.DayOfWeek == start.DayOfWeek,
+                cancellationToken);
 
         if (availability == null || !availability.IsAvailable)
             return "Veterinarian is unavailable on this day.";
 
         if (startTime < availability.StartTime ||
             endTime > availability.EndTime)
+        {
             return "Appointment is outside veterinarian availability.";
+        }
 
         bool conflict = await HasAppointmentConflictAsync(
             veterinarian.Id,
             start,
             end,
-            null,
+            excludedAppointmentId,
             cancellationToken);
 
         if (conflict)
+        {
             return "This veterinarian already has an appointment during this time.";
+        }
 
         return null;
     }
@@ -374,11 +503,12 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
         int? excludedAppointmentId,
         CancellationToken cancellationToken)
     {
-        var existing = await _context.Appointments
+        var existingAppointments = await _context.Appointments
             .AsNoTracking()
             .Where(a =>
                 a.VeterinarianId == veterinarianId &&
                 a.Status != "Cancelled" &&
+                a.Status != "Rejected" &&
                 (!excludedAppointmentId.HasValue ||
                  a.Id != excludedAppointmentId.Value) &&
                 a.AppointmentDate < end &&
@@ -390,7 +520,7 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
             })
             .ToListAsync(cancellationToken);
 
-        return existing.Any(a =>
+        return existingAppointments.Any(a =>
             a.AppointmentDate.AddMinutes(a.DurationMinutes) > start);
     }
 }

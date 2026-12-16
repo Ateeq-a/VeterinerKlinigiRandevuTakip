@@ -48,7 +48,7 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddHttpContextAccessor();
 
-// MVC
+// MVC and API Controllers
 builder.Services.AddControllersWithViews();
 
 // Shared Business Services
@@ -61,7 +61,6 @@ var mcpServerBuilder = builder.Services.AddMcpServer()
     .WithHttpTransport()
     .AddAuthorizationFilters();
 
-// Register MCP Tools
 mcpServerBuilder.WithTools<VeterinaryClinicMcpTools>();
 
 var app = builder.Build();
@@ -117,13 +116,26 @@ app.UseCors();
 
 app.UseAuthentication();
 
-// MCP API Key Authentication
+// MCP Authentication
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.StartsWithSegments("/mcp"))
+    if (!context.Request.Path.StartsWithSegments("/mcp"))
+    {
+        await next();
+        return;
+    }
+
+    if (HttpMethods.IsOptions(context.Request.Method))
+    {
+        await next();
+        return;
+    }
+
+    var configuredEmail = app.Configuration["Mcp:UserEmail"];
+
+    if (!app.Environment.IsDevelopment())
     {
         var expectedToken = app.Configuration["Mcp:ApiKey"];
-        var configuredEmail = app.Configuration["Mcp:UserEmail"];
 
         var authorizationHeader =
             context.Request.Headers["Authorization"].ToString();
@@ -142,52 +154,52 @@ app.Use(async (context, next) =>
 
             return;
         }
-
-        if (string.IsNullOrWhiteSpace(configuredEmail))
-        {
-            context.Response.StatusCode =
-                StatusCodes.Status500InternalServerError;
-
-            await context.Response.WriteAsync(
-                "MCP user email is not configured.");
-
-            return;
-        }
-
-        var userManager = context.RequestServices
-            .GetRequiredService<UserManager<ApplicationUser>>();
-
-        var user = await userManager.FindByEmailAsync(
-            configuredEmail);
-
-        if (user == null)
-        {
-            context.Response.StatusCode =
-                StatusCodes.Status500InternalServerError;
-
-            await context.Response.WriteAsync(
-                "Configured MCP user was not found.");
-
-            return;
-        }
-
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(
-                ClaimTypes.Name,
-                user.UserName ?? user.Email ?? user.Id),
-            new Claim(
-                ClaimTypes.Email,
-                user.Email ?? configuredEmail)
-        };
-
-        var identity = new ClaimsIdentity(
-            claims,
-            "McpApiKey");
-
-        context.User = new ClaimsPrincipal(identity);
     }
+
+    if (string.IsNullOrWhiteSpace(configuredEmail))
+    {
+        context.Response.StatusCode =
+            StatusCodes.Status500InternalServerError;
+
+        await context.Response.WriteAsync(
+            "MCP user email is not configured.");
+
+        return;
+    }
+
+    var userManager = context.RequestServices
+        .GetRequiredService<UserManager<ApplicationUser>>();
+
+    var user = await userManager.FindByEmailAsync(
+        configuredEmail);
+
+    if (user == null)
+    {
+        context.Response.StatusCode =
+            StatusCodes.Status500InternalServerError;
+
+        await context.Response.WriteAsync(
+            "Configured MCP user was not found.");
+
+        return;
+    }
+
+    var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id),
+        new Claim(
+            ClaimTypes.Name,
+            user.UserName ?? user.Email ?? user.Id),
+        new Claim(
+            ClaimTypes.Email,
+            user.Email ?? configuredEmail)
+    };
+
+    var identity = new ClaimsIdentity(
+        claims,
+        "McpApiKey");
+
+    context.User = new ClaimsPrincipal(identity);
 
     await next();
 });
@@ -198,7 +210,6 @@ app.UseAuthorization();
 var mcpEndpoint = app.MapMcp("/mcp")
     .RequireCors("McpInspector");
 
-// Require authorization outside Development
 if (!app.Environment.IsDevelopment())
 {
     mcpEndpoint.RequireAuthorization();
@@ -206,6 +217,9 @@ if (!app.Environment.IsDevelopment())
 
 // Static Files
 app.MapStaticAssets();
+
+// IMPORTANT: Register REST API controllers
+app.MapControllers();
 
 // MVC Routes
 app.MapControllerRoute(

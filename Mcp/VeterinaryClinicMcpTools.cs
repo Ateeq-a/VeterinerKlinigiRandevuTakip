@@ -31,7 +31,7 @@ public sealed class VeterinaryClinicMcpTools
     }
 
     [McpServerTool(Name = "get_available_slots", ReadOnly = true)]
-    [AllowAnonymous]
+    [Authorize]
     [Description("Gets available veterinarians and appointment times for a selected service and date.")]
     public async Task<string> GetAvailableSlotsAsync(
         [Description("The service ID.")]
@@ -61,7 +61,7 @@ public sealed class VeterinaryClinicMcpTools
     }
 
     [McpServerTool(Name = "get_vaccination_schedule", ReadOnly = true)]
-    [AllowAnonymous]
+    [Authorize]
     [Description("Gets the vaccination history and upcoming vaccine doses for the authenticated user's pet.")]
     public async Task<string> GetVaccinationScheduleAsync(
         [Description("The pet's name.")]
@@ -85,7 +85,7 @@ public sealed class VeterinaryClinicMcpTools
     [McpServerTool(
         Name = "create_appointment",
         Destructive = false)]
-    [AllowAnonymous]
+    [Authorize]
     [Description("Creates a new appointment for the authenticated user's pet. The appointment starts with Pending status.")]
     public async Task<string> CreateAppointmentAsync(
         [Description("The pet ID.")]
