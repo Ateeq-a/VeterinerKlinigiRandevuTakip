@@ -2,79 +2,440 @@
 @model LoginModel
 
 @{
-    ViewData["Title"] = "Log in";
+    ViewData["Title"] = "Sign In";
 }
 
-<h1>@ViewData["Title"]</h1>
-<div class="row">
-    <div class="col-md-4">
-        <section>
+<style>
+    .auth-page {
+        min-height: 650px;
+        padding: 55px 20px;
+        background: #f4f8f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .auth-shell {
+        width: 100%;
+        max-width: 1000px;
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 15px 50px rgba(31, 61, 45, 0.09);
+    }
+
+    .auth-brand {
+        background: linear-gradient(145deg, #173d2e, #198754);
+        color: white;
+        padding: 55px 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-brand::before {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        right: -110px;
+        top: 80px;
+    }
+
+    .auth-brand::after {
+        content: "";
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        right: -65px;
+        top: 120px;
+    }
+
+    .auth-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .auth-logo-icon {
+        width: 48px;
+        height: 48px;
+        background: white;
+        color: #198754;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    .auth-logo-name {
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .auth-logo-subtitle {
+        font-size: 11px;
+        color: rgba(255,255,255,0.75);
+    }
+
+    .auth-brand-content {
+        position: relative;
+        z-index: 1;
+        margin: 65px 0;
+    }
+
+    .auth-brand-content h2 {
+        font-size: 34px;
+        line-height: 1.3;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 18px;
+    }
+
+    .auth-brand-content p {
+        color: rgba(255,255,255,0.82);
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .auth-brand-footer {
+        position: relative;
+        z-index: 1;
+        font-size: 12px;
+        color: rgba(255,255,255,0.7);
+    }
+
+    .auth-main {
+        padding: 55px 55px 45px;
+    }
+
+    .auth-heading {
+        margin-bottom: 32px;
+    }
+
+    .auth-heading .eyebrow {
+        color: #198754;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .auth-heading h1 {
+        font-size: 31px;
+        font-weight: 800;
+        color: #203d30;
+        margin-bottom: 9px;
+    }
+
+    .auth-heading p {
+        color: #87928b;
+        font-size: 14px;
+    }
+
+    .auth-field {
+        margin-bottom: 21px;
+    }
+
+    .auth-field label {
+        display: block;
+        color: #344c3e;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .auth-field .form-control {
+        height: 52px;
+        border: 1px solid #e1e9e3;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 14px;
+        background: #fbfdfb;
+        transition: all 0.2s ease;
+    }
+
+    .auth-field .form-control:focus {
+        border-color: #198754;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(25,135,84,0.10);
+    }
+
+    .auth-remember {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 5px 0 25px;
+        color: #64736a;
+        font-size: 13px;
+    }
+
+    .auth-remember input {
+        width: 16px;
+        height: 16px;
+        accent-color: #198754;
+    }
+
+    .auth-submit {
+        width: 100%;
+        height: 53px;
+        background: #198754;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 15px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+    .auth-submit:hover {
+        background: #146c43;
+        transform: translateY(-1px);
+    }
+
+    .auth-links {
+        margin-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .auth-links a {
+        color: #198754;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .auth-links a:hover {
+        color: #146c43;
+        text-decoration: underline;
+    }
+
+    .auth-register {
+        border-top: 1px solid #edf1ed;
+        margin-top: 27px;
+        padding-top: 23px;
+        text-align: center;
+        color: #87928b;
+        font-size: 13px;
+    }
+
+    .auth-register a {
+        color: #198754;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .auth-validation {
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #9aa49d;
+        font-size: 12px;
+        margin: 25px 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e8eee9;
+    }
+
+    .auth-external-button {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e1e9e3;
+        border-radius: 9px;
+        background: white;
+        color: #344c3e;
+        margin-bottom: 9px;
+    }
+
+    .auth-external-button:hover {
+        background: #f4f8f5;
+    }
+
+    @@media (max-width: 768px) {
+        .auth-page {
+            padding: 25px 12px;
+        }
+
+        .auth-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .auth-brand {
+            padding: 30px;
+        }
+
+        .auth-brand-content {
+            margin: 35px 0;
+        }
+
+        .auth-brand-content h2 {
+            font-size: 27px;
+        }
+
+        .auth-main {
+            padding: 35px 25px;
+        }
+    }
+</style>
+
+<div class="auth-page">
+    <div class="auth-shell">
+
+        <div class="auth-brand">
+
+            <div class="auth-logo">
+                <div class="auth-logo-icon">VC</div>
+                <div>
+                    <div class="auth-logo-name">VetCare</div>
+                    <div class="auth-logo-subtitle">Veterinary Clinic</div>
+                </div>
+            </div>
+
+            <div class="auth-brand-content">
+                <h2>Welcome Back to Better Pet Care.</h2>
+
+                <p>
+                    Your trusted veterinary care management platform.
+                    Manage your pets, appointments and vaccination
+                    records in one simple place.
+                </p>
+            </div>
+
+            <div class="auth-brand-footer">
+                Professional care for your beloved pets.
+            </div>
+
+        </div>
+
+        <div class="auth-main">
+
+            <div class="auth-heading">
+                <div class="eyebrow">Welcome Back</div>
+                <h1>Sign In</h1>
+                <p>Enter your account details to continue.</p>
+            </div>
+
             <form id="account" method="post">
-                <h2>Use a local account to log in.</h2>
-                <hr />
-                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                    <label asp-for="Input.Email" class="form-label">Email</label>
-                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger auth-validation"
+                     role="alert">
                 </div>
-                <div class="form-floating mb-3">
-                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="password" />
-                    <label asp-for="Input.Password" class="form-label">Password</label>
-                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+
+                <div class="auth-field">
+                    <label asp-for="Input.Email">Email Address</label>
+
+                    <input asp-for="Input.Email"
+                           class="form-control"
+                           autocomplete="username"
+                           aria-required="true"
+                           placeholder="name@example.com" />
+
+                    <span asp-validation-for="Input.Email"
+                          class="text-danger small">
+                    </span>
                 </div>
-                <div class="checkbox mb-3">
-                    <label asp-for="Input.RememberMe" class="form-label">
-                        <input class="form-check-input" asp-for="Input.RememberMe" />
-                        @Html.DisplayNameFor(m => m.Input.RememberMe)
+
+                <div class="auth-field">
+                    <label asp-for="Input.Password">Password</label>
+
+                    <input asp-for="Input.Password"
+                           class="form-control"
+                           autocomplete="current-password"
+                           aria-required="true"
+                           placeholder="Enter your password" />
+
+                    <span asp-validation-for="Input.Password"
+                          class="text-danger small">
+                    </span>
+                </div>
+
+                <div class="auth-remember">
+                    <input class="form-check-input"
+                           asp-for="Input.RememberMe" />
+
+                    <label asp-for="Input.RememberMe" class="mb-0">
+                        Remember me
                     </label>
                 </div>
-                <div>
-                    <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
+
+                <button id="login-submit"
+                        type="submit"
+                        class="auth-submit">
+                    Sign In to VetCare
+                </button>
+
+                <div class="auth-links">
+                    <a id="forgot-password"
+                       asp-page="./ForgotPassword">
+                        Forgot your password?
+                    </a>
+
+                    <a id="resend-confirmation"
+                       asp-page="./ResendEmailConfirmation">
+                        Resend email confirmation
+                    </a>
                 </div>
-                <div>
-                    <p>
-                        <a id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a>
-                    </p>
-                    <p>
-                        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Register as a new user</a>
-                    </p>
-                    <p>
-                        <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Resend email confirmation</a>
-                    </p>
+
+                <div class="auth-register">
+                    Don't have an account?
+                    <a asp-page="./Register"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+                        Create an account
+                    </a>
                 </div>
+
             </form>
-        </section>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to log in.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
-                    </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
-                        </div>
-                    </form>
-                }
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="auth-divider">OR</div>
+
+                <form id="external-account"
+                      asp-page="./ExternalLogin"
+                      asp-route-returnUrl="@Model.ReturnUrl"
+                      method="post">
+
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit"
+                                class="auth-external-button"
+                                name="provider"
+                                value="@provider.Name"
+                                title="Log in using your @provider.DisplayName account">
+                            Continue with @provider.DisplayName
+                        </button>
+                    }
+
+                </form>
             }
-        </section>
+
+        </div>
     </div>
 </div>
 

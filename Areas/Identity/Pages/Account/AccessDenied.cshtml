@@ -1,10 +1,184 @@
 @page
 @model AccessDeniedModel
+
 @{
-    ViewData["Title"] = "Access denied";
+    ViewData["Title"] = "Access Denied";
 }
 
-<header>
-    <h1 class="text-danger">@ViewData["Title"]</h1>
-    <p class="text-danger">You do not have access to this resource.</p>
-</header>
+<style>
+    .denied-page {
+        min-height: 620px;
+        padding: 55px 20px;
+        background: #f4f8f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .denied-card {
+        width: 100%;
+        max-width: 850px;
+        background: white;
+        border-radius: 22px;
+        padding: 65px 45px;
+        text-align: center;
+        box-shadow: 0 15px 50px rgba(31, 61, 45, 0.08);
+    }
+
+    .denied-logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 45px;
+    }
+
+    .denied-logo-icon {
+        width: 46px;
+        height: 46px;
+        background: #198754;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .denied-logo-name {
+        font-size: 23px;
+        font-weight: 800;
+        color: #203d30;
+    }
+
+    .denied-icon {
+        width: 100px;
+        height: 100px;
+        background: #fff0ed;
+        color: #dc594b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 43px;
+        margin: 0 auto 28px;
+    }
+
+    .denied-card .eyebrow {
+        color: #dc594b;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 14px;
+    }
+
+    .denied-card h1 {
+        color: #203d30;
+        font-size: 34px;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .denied-description {
+        max-width: 520px;
+        margin: 0 auto;
+        color: #87928b;
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .denied-notice {
+        max-width: 480px;
+        margin: 30px auto;
+        padding: 17px;
+        background: #fff8f5;
+        border: 1px solid #f5e3dc;
+        border-radius: 12px;
+        color: #95695f;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .denied-home-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px 32px;
+        background: #198754;
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+        .denied-home-btn:hover {
+            background: #146c43;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .denied-footer {
+        margin-top: 35px;
+        color: #a0aaa3;
+        font-size: 12px;
+    }
+
+    @@media (max-width: 576px) {
+        .denied-card {
+            padding: 45px 22px;
+        }
+
+            .denied-card h1 {
+                font-size: 27px;
+            }
+
+        .denied-description {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<div class="denied-page">
+
+    <div class="denied-card">
+
+        <div class="denied-logo">
+            <div class="denied-logo-icon">VC</div>
+            <div class="denied-logo-name">VetCare</div>
+        </div>
+
+        <div class="denied-icon">
+            &#128274;
+        </div>
+
+        <div class="eyebrow">ACCESS RESTRICTED</div>
+
+        <h1>Access Denied</h1>
+
+        <p class="denied-description">
+            Sorry, you don't have permission to access this page.
+            Your current account does not have the required
+            privileges to view this resource.
+        </p>
+
+        <div class="denied-notice">
+            If you believe this is a mistake, please contact
+            the clinic administrator for assistance.
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="denied-home-btn">
+            Return to Homepage
+        </a>
+
+        <div class="denied-footer">
+            VetCare Veterinary Clinic · Professional care for your pets.
+        </div>
+
+    </div>
+
+</div>

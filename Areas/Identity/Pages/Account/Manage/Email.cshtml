@@ -1,42 +1,319 @@
 @page
 @model EmailModel
+
 @{
     ViewData["Title"] = "Manage Email";
     ViewData["ActivePage"] = ManageNavPages.Email;
 }
 
-<h3>@ViewData["Title"]</h3>
-<partial name="_StatusMessage" for="StatusMessage" />
-<div class="row">
-    <div class="col-md-6">
-        <form id="email-form" method="post">
-            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-            @if (Model.IsEmailConfirmed)
-            {
-                <div class="form-floating mb-3 input-group">
-                    <input asp-for="Email" class="form-control" placeholder="Please enter your email." disabled />
-                        <div class="input-group-append">
-                            <span class="h-100 input-group-text text-success font-weight-bold">?</span>
-                        </div>
-                    <label asp-for="Email" class="form-label"></label>
-                </div>
+<style>
+    .email-management {
+        padding: 20px 0;
+    }
+
+    .email-header {
+        margin-bottom: 28px;
+    }
+
+        .email-header .eyebrow {
+            color: #198754;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .email-header h2 {
+            color: #203d30;
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .email-header p {
+            color: #87928b;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+    .email-card {
+        background: white;
+        border: 1px solid #e8eee9;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 8px 25px rgba(31, 61, 45, 0.04);
+    }
+
+    .email-card-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #edf1ed;
+    }
+
+    .email-icon {
+        width: 48px;
+        height: 48px;
+        background: #e9f5ed;
+        color: #198754;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .email-card-heading h4 {
+        color: #203d30;
+        font-size: 16px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .email-card-heading p {
+        color: #87928b;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    .email-field {
+        margin-bottom: 23px;
+    }
+
+        .email-field label {
+            display: block;
+            color: #344c3e;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .email-field .form-control {
+            height: 52px;
+            border: 1px solid #e1e9e3;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 14px;
+            background: #fbfdfb;
+            transition: all 0.2s ease;
+        }
+
+            .email-field .form-control:focus {
+                border-color: #198754;
+                background: white;
+                box-shadow: 0 0 0 3px rgba(25,135,84,0.10);
             }
-            else
-            {
-                <div class="form-floating mb-3">
-                    <input asp-for="Email" class="form-control" placeholder="Please enter your email." disabled />
-                    <label asp-for="Email" class="form-label"></label>
-                    <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link">Send verification email</button>
-                </div>
+
+            .email-field .form-control:disabled {
+                background: #f1f4f1;
+                color: #7d8981;
+                cursor: not-allowed;
             }
-            <div class="form-floating mb-3">
-                <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" placeholder="Please enter new email." />
-                <label asp-for="Input.NewEmail" class="form-label"></label>
-                <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
-            </div>
-            <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="w-100 btn btn-lg btn-primary">Change email</button>
-        </form>
+
+    .email-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #e9f5ed;
+        color: #198754;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    .email-unverified {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fff5e8;
+        color: #b7791f;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    .email-verify-btn {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 9px 15px;
+        border: 1px solid #198754;
+        border-radius: 8px;
+        background: white;
+        color: #198754;
+        font-size: 12px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+        .email-verify-btn:hover {
+            background: #198754;
+            color: white;
+        }
+
+    .email-submit {
+        width: 100%;
+        height: 52px;
+        background: #198754;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        margin-top: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .email-submit:hover {
+            background: #146c43;
+            transform: translateY(-1px);
+        }
+
+    .email-info {
+        margin-top: 25px;
+        padding: 16px;
+        background: #f4f8f5;
+        border: 1px solid #e1eee5;
+        border-radius: 10px;
+        color: #64776b;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .email-validation {
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    @@media (max-width: 576px) {
+        .email-card {
+            padding: 22px 18px;
+        }
+
+        .email-header h2 {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="email-management">
+
+    <div class="email-header">
+
+        <div class="eyebrow">ACCOUNT SETTINGS</div>
+
+        <h2>Manage Email</h2>
+
+        <p>
+            Manage your email address and keep your
+            VetCare account information up to date.
+        </p>
+
     </div>
+
+    <partial name="_StatusMessage" for="StatusMessage" />
+
+    <div class="email-card">
+
+        <div class="email-card-heading">
+
+            <div class="email-icon">
+                &#9993;
+            </div>
+
+            <div>
+                <h4>Email Settings</h4>
+                <p>Manage your registered email address.</p>
+            </div>
+
+        </div>
+
+        <form id="email-form" method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger email-validation"
+                 role="alert">
+            </div>
+
+            <div class="email-field">
+
+                <label asp-for="Email">
+                    Current Email Address
+                </label>
+
+                <input asp-for="Email"
+                       class="form-control"
+                       autocomplete="email"
+                       placeholder="Your current email"
+                       disabled />
+
+                @if (Model.IsEmailConfirmed)
+                {
+                    <div class="email-status">
+                        &#10003; Email Verified
+                    </div>
+                }
+                else
+                {
+                    <div class="email-unverified">
+                        &#9888; Email Not Verified
+                    </div>
+
+                    <div>
+                        <button id="email-verification"
+                                type="submit"
+                                asp-page-handler="SendVerificationEmail"
+                                class="email-verify-btn">
+                            Resend Verification Email
+                        </button>
+                    </div>
+                }
+
+            </div>
+
+            <div class="email-field">
+
+                <label asp-for="Input.NewEmail">
+                    New Email Address
+                </label>
+
+                <input asp-for="Input.NewEmail"
+                       class="form-control"
+                       autocomplete="email"
+                       aria-required="true"
+                       placeholder="Enter your new email address" />
+
+                <span asp-validation-for="Input.NewEmail"
+                      class="text-danger small">
+                </span>
+
+            </div>
+
+            <button id="change-email-button"
+                    type="submit"
+                    asp-page-handler="ChangeEmail"
+                    class="email-submit">
+                Change Email Address
+            </button>
+
+        </form>
+
+        <div class="email-info">
+            <strong>Email Security</strong>
+            <p class="mb-0 mt-1">
+                Use an email address that you have access to.
+                Email verification helps protect your account
+                and ensures you receive important clinic updates.
+            </p>
+        </div>
+
+    </div>
+
 </div>
 
 @section Scripts {

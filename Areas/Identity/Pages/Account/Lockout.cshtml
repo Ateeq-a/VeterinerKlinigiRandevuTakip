@@ -1,10 +1,187 @@
 @page
 @model LockoutModel
+
 @{
-    ViewData["Title"] = "Locked out";
+    ViewData["Title"] = "Account Locked";
 }
 
-<header>
-    <h1 class="text-danger">@ViewData["Title"]</h1>
-    <p class="text-danger">This account has been locked out, please try again later.</p>
-</header>
+<style>
+    .lockout-page {
+        min-height: 620px;
+        padding: 55px 20px;
+        background: #f4f8f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lockout-card {
+        width: 100%;
+        max-width: 850px;
+        background: white;
+        border-radius: 22px;
+        padding: 60px 45px;
+        text-align: center;
+        box-shadow: 0 15px 50px rgba(31, 61, 45, 0.08);
+    }
+
+    .lockout-logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 45px;
+    }
+
+    .lockout-logo-icon {
+        width: 46px;
+        height: 46px;
+        background: #198754;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .lockout-logo-name {
+        font-size: 23px;
+        font-weight: 800;
+        color: #203d30;
+    }
+
+    .lockout-icon {
+        width: 100px;
+        height: 100px;
+        background: #fff3e8;
+        color: #e08a36;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 43px;
+        margin: 0 auto 28px;
+    }
+
+    .lockout-eyebrow {
+        color: #d88735;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 14px;
+    }
+
+    .lockout-card h1 {
+        color: #203d30;
+        font-size: 34px;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .lockout-description {
+        max-width: 520px;
+        margin: 0 auto;
+        color: #87928b;
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .lockout-notice {
+        max-width: 480px;
+        margin: 30px auto;
+        padding: 18px;
+        background: #fff9f1;
+        border: 1px solid #f4e6d4;
+        border-radius: 12px;
+        color: #956f4d;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .lockout-home-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px 32px;
+        background: #198754;
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+        .lockout-home-btn:hover {
+            background: #146c43;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .lockout-footer {
+        margin-top: 35px;
+        color: #a0aaa3;
+        font-size: 12px;
+    }
+
+    @@media (max-width: 576px) {
+        .lockout-card {
+            padding: 45px 22px;
+        }
+
+            .lockout-card h1 {
+                font-size: 27px;
+            }
+
+        .lockout-description {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<div class="lockout-page">
+
+    <div class="lockout-card">
+
+        <div class="lockout-logo">
+            <div class="lockout-logo-icon">VC</div>
+            <div class="lockout-logo-name">VetCare</div>
+        </div>
+
+        <div class="lockout-icon">
+            &#128274;
+        </div>
+
+        <div class="lockout-eyebrow">
+            ACCOUNT SECURITY
+        </div>
+
+        <h1>Account Temporarily Locked</h1>
+
+        <p class="lockout-description">
+            Your account has been temporarily locked
+            due to security reasons. You cannot sign in
+            at this moment.
+        </p>
+
+        <div class="lockout-notice">
+            Please try again later. If you continue
+            experiencing problems, contact the clinic
+            administrator for assistance.
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="lockout-home-btn">
+            Return to Homepage
+        </a>
+
+        <div class="lockout-footer">
+            VetCare Veterinary Clinic · Professional care for your pets.
+        </div>
+
+    </div>
+
+</div>

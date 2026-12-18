@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using System.Data;
+using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigiRandevuTakip.Data;
 using VeterinerKlinigiRandevuTakip.Models;
 
@@ -238,6 +240,11 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
         DateTime appointmentDate,
         CancellationToken cancellationToken = default)
     {
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable,
+                cancellationToken);
+
         var validation = await ValidateBookingAsync(
             ownerId,
             petId,
@@ -264,6 +271,8 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
         _context.Appointments.Add(appointment);
         await _context.SaveChangesAsync(cancellationToken);
 
+        await transaction.CommitAsync(cancellationToken);
+
         return new(
             true,
             "Appointment created successfully and is awaiting confirmation.",
@@ -279,6 +288,11 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
         DateTime appointmentDate,
         CancellationToken cancellationToken = default)
     {
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable,
+                cancellationToken);
+
         var appointment = await _context.Appointments
             .Include(a => a.Pet)
             .FirstOrDefaultAsync(
@@ -324,6 +338,8 @@ public sealed class VeterinaryClinicService : IVeterinaryClinicService
         appointment.Price = validation.Service.Price;
 
         await _context.SaveChangesAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
 
         return new(true, "Appointment updated successfully.", appointment.Id);
     }

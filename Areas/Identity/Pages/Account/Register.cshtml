@@ -1,65 +1,461 @@
 @page
 @model RegisterModel
+
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Create Account";
 }
 
-<h1>@ViewData["Title"]</h1>
+<style>
+    .register-page {
+        min-height: 700px;
+        padding: 55px 20px;
+        background: #f4f8f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
-                    </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
-                        </div>
-                    </form>
-                }
+    .register-shell {
+        width: 100%;
+        max-width: 1000px;
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 15px 50px rgba(31, 61, 45, 0.09);
+    }
+
+    .register-brand {
+        background: linear-gradient(145deg, #173d2e, #198754);
+        color: white;
+        padding: 55px 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .register-brand::before {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 50%;
+            right: -110px;
+            top: 80px;
+        }
+
+        .register-brand::after {
+            content: "";
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 50%;
+            right: -65px;
+            top: 120px;
+        }
+
+    .register-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .register-logo-icon {
+        width: 48px;
+        height: 48px;
+        background: white;
+        color: #198754;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    .register-logo-name {
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .register-logo-subtitle {
+        font-size: 11px;
+        color: rgba(255,255,255,0.75);
+    }
+
+    .register-brand-content {
+        position: relative;
+        z-index: 1;
+        margin: 65px 0;
+    }
+
+        .register-brand-content h2 {
+            font-size: 34px;
+            line-height: 1.3;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 18px;
+        }
+
+        .register-brand-content p {
+            color: rgba(255,255,255,0.82);
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+    .register-benefits {
+        position: relative;
+        z-index: 1;
+        margin-top: 25px;
+    }
+
+        .register-benefits div {
+            color: rgba(255,255,255,0.9);
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .register-benefits span {
+            margin-right: 9px;
+            font-weight: 800;
+        }
+
+    .register-brand-footer {
+        position: relative;
+        z-index: 1;
+        font-size: 12px;
+        color: rgba(255,255,255,0.7);
+    }
+
+    .register-main {
+        padding: 48px 55px;
+    }
+
+    .register-heading {
+        margin-bottom: 30px;
+    }
+
+        .register-heading .eyebrow {
+            color: #198754;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .register-heading h1 {
+            font-size: 31px;
+            font-weight: 800;
+            color: #203d30;
+            margin-bottom: 9px;
+        }
+
+        .register-heading p {
+            color: #87928b;
+            font-size: 14px;
+        }
+
+    .register-field {
+        margin-bottom: 19px;
+    }
+
+        .register-field label {
+            display: block;
+            color: #344c3e;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .register-field .form-control {
+            height: 51px;
+            border: 1px solid #e1e9e3;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 14px;
+            background: #fbfdfb;
+            transition: all 0.2s ease;
+        }
+
+            .register-field .form-control:focus {
+                border-color: #198754;
+                background: white;
+                box-shadow: 0 0 0 3px rgba(25,135,84,0.10);
             }
-        </section>
+
+    .register-submit {
+        width: 100%;
+        height: 53px;
+        background: #198754;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 15px;
+        font-weight: 700;
+        margin-top: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .register-submit:hover {
+            background: #146c43;
+            transform: translateY(-1px);
+        }
+
+    .register-validation {
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .register-login {
+        border-top: 1px solid #edf1ed;
+        margin-top: 25px;
+        padding-top: 22px;
+        text-align: center;
+        color: #87928b;
+        font-size: 13px;
+    }
+
+        .register-login a {
+            color: #198754;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+            .register-login a:hover {
+                color: #146c43;
+                text-decoration: underline;
+            }
+
+    .register-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #9aa49d;
+        font-size: 12px;
+        margin: 25px 0;
+    }
+
+        .register-divider::before,
+        .register-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e8eee9;
+        }
+
+    .register-external-button {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e1e9e3;
+        border-radius: 9px;
+        background: white;
+        color: #344c3e;
+        margin-bottom: 9px;
+    }
+
+        .register-external-button:hover {
+            background: #f4f8f5;
+        }
+
+    @@media (max-width: 768px) {
+        .register-page {
+            padding: 25px 12px;
+        }
+
+        .register-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .register-brand {
+            padding: 30px;
+        }
+
+        .register-brand-content {
+            margin: 35px 0;
+        }
+
+            .register-brand-content h2 {
+                font-size: 27px;
+            }
+
+        .register-main {
+            padding: 35px 25px;
+        }
+    }
+</style>
+
+<div class="register-page">
+
+    <div class="register-shell">
+
+        <div class="register-brand">
+
+            <div class="register-logo">
+                <div class="register-logo-icon">VC</div>
+
+                <div>
+                    <div class="register-logo-name">VetCare</div>
+                    <div class="register-logo-subtitle">
+                        Veterinary Clinic
+                    </div>
+                </div>
+            </div>
+
+            <div class="register-brand-content">
+
+                <h2>Start Your Pet's Health Journey.</h2>
+
+                <p>
+                    Create your VetCare account and enjoy
+                    easier appointment booking, vaccination
+                    tracking and professional veterinary care.
+                </p>
+
+                <div class="register-benefits">
+                    <div><span>✓</span> Manage Your Pets</div>
+                    <div><span>✓</span> Book Appointments Easily</div>
+                    <div><span>✓</span> Track Vaccinations</div>
+                </div>
+
+            </div>
+
+            <div class="register-brand-footer">
+                Professional care for your beloved pets.
+            </div>
+
+        </div>
+
+        <div class="register-main">
+
+            <div class="register-heading">
+
+                <div class="eyebrow">Join VetCare</div>
+
+                <h1>Create Account</h1>
+
+                <p>
+                    Fill in your details to create your account.
+                </p>
+
+            </div>
+
+            <form id="registerForm"
+                  asp-route-returnUrl="@Model.ReturnUrl"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger register-validation"
+                     role="alert">
+                </div>
+
+                <div class="register-field">
+
+                    <label asp-for="Input.Email">
+                        Email Address
+                    </label>
+
+                    <input asp-for="Input.Email"
+                           class="form-control"
+                           autocomplete="username"
+                           aria-required="true"
+                           placeholder="name@example.com" />
+
+                    <span asp-validation-for="Input.Email"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="register-field">
+
+                    <label asp-for="Input.Password">
+                        Password
+                    </label>
+
+                    <input asp-for="Input.Password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           aria-required="true"
+                           placeholder="Create a password" />
+
+                    <span asp-validation-for="Input.Password"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="register-field">
+
+                    <label asp-for="Input.ConfirmPassword">
+                        Confirm Password
+                    </label>
+
+                    <input asp-for="Input.ConfirmPassword"
+                           class="form-control"
+                           autocomplete="new-password"
+                           aria-required="true"
+                           placeholder="Confirm your password" />
+
+                    <span asp-validation-for="Input.ConfirmPassword"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <button id="registerSubmit"
+                        type="submit"
+                        class="register-submit">
+                    Create My Account
+                </button>
+
+                <div class="register-login">
+                    Already have an account?
+
+                    <a asp-page="./Login"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+                        Sign In
+                    </a>
+                </div>
+
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="register-divider">OR</div>
+
+                <form id="external-account"
+                      asp-page="./ExternalLogin"
+                      asp-route-returnUrl="@Model.ReturnUrl"
+                      method="post">
+
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit"
+                                class="register-external-button"
+                                name="provider"
+                                value="@provider.Name"
+                                title="Register using your @provider.DisplayName account">
+
+                            Continue with @provider.DisplayName
+
+                        </button>
+                    }
+
+                </form>
+            }
+
+        </div>
+
     </div>
+
 </div>
 
 @section Scripts {

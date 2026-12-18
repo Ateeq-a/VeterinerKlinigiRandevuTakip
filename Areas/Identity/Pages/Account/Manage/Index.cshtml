@@ -1,28 +1,253 @@
 @page
 @model IndexModel
+
 @{
     ViewData["Title"] = "Profile";
     ViewData["ActivePage"] = ManageNavPages.Index;
 }
 
-<h3>@ViewData["Title"]</h3>
-<partial name="_StatusMessage" for="StatusMessage" />
-<div class="row">
-    <div class="col-md-6">
-        <form id="profile-form" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Username" class="form-control" placeholder="Please choose your username." disabled />
-                <label asp-for="Username" class="form-label"></label>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.PhoneNumber" class="form-control" placeholder="Please enter your phone number."/>
-                <label asp-for="Input.PhoneNumber" class="form-label"></label>
-                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
-            </div>
-            <button id="update-profile-button" type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
-        </form>
+<style>
+    .profile-management {
+        padding: 20px 0;
+    }
+
+    .profile-header {
+        margin-bottom: 28px;
+    }
+
+        .profile-header .eyebrow {
+            color: #198754;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .profile-header h2 {
+            color: #203d30;
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .profile-header p {
+            color: #87928b;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+    .profile-card {
+        background: white;
+        border: 1px solid #e8eee9;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 8px 25px rgba(31, 61, 45, 0.04);
+    }
+
+    .profile-card-heading {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #edf1ed;
+    }
+
+    .profile-icon {
+        width: 48px;
+        height: 48px;
+        background: #e9f5ed;
+        color: #198754;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .profile-card-heading h4 {
+        color: #203d30;
+        font-size: 16px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .profile-card-heading p {
+        color: #87928b;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    .profile-field {
+        margin-bottom: 23px;
+    }
+
+        .profile-field label {
+            display: block;
+            color: #344c3e;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .profile-field .form-control {
+            height: 52px;
+            border: 1px solid #e1e9e3;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 14px;
+            background: #fbfdfb;
+            transition: all 0.2s ease;
+        }
+
+            .profile-field .form-control:focus {
+                border-color: #198754;
+                background: white;
+                box-shadow: 0 0 0 3px rgba(25,135,84,0.10);
+            }
+
+            .profile-field .form-control:disabled {
+                background: #f1f4f1;
+                color: #7d8981;
+                cursor: not-allowed;
+            }
+
+    .profile-submit {
+        width: 100%;
+        height: 52px;
+        background: #198754;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        margin-top: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .profile-submit:hover {
+            background: #146c43;
+            transform: translateY(-1px);
+        }
+
+    .profile-info {
+        margin-top: 25px;
+        padding: 16px;
+        background: #f4f8f5;
+        border: 1px solid #e1eee5;
+        border-radius: 10px;
+        color: #64776b;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .profile-validation {
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    @@media (max-width: 576px) {
+        .profile-card {
+            padding: 22px 18px;
+        }
+
+        .profile-header h2 {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="profile-management">
+
+    <div class="profile-header">
+
+        <div class="eyebrow">ACCOUNT SETTINGS</div>
+
+        <h2>My Profile</h2>
+
+        <p>
+            Manage your personal information and keep
+            your VetCare account details up to date.
+        </p>
+
     </div>
+
+    <partial name="_StatusMessage" for="StatusMessage" />
+
+    <div class="profile-card">
+
+        <div class="profile-card-heading">
+
+            <div class="profile-icon">
+                &#128100;
+            </div>
+
+            <div>
+                <h4>Personal Information</h4>
+                <p>View and update your account information.</p>
+            </div>
+
+        </div>
+
+        <form id="profile-form" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger profile-validation"
+                 role="alert">
+            </div>
+
+            <div class="profile-field">
+
+                <label asp-for="Username">
+                    Username
+                </label>
+
+                <input asp-for="Username"
+                       class="form-control"
+                       placeholder="Your username"
+                       disabled />
+
+                <small class="text-muted">
+                    Your username cannot be changed here.
+                </small>
+
+            </div>
+
+            <div class="profile-field">
+
+                <label asp-for="Input.PhoneNumber">
+                    Phone Number
+                </label>
+
+                <input asp-for="Input.PhoneNumber"
+                       class="form-control"
+                       autocomplete="tel"
+                       placeholder="Enter your phone number" />
+
+                <span asp-validation-for="Input.PhoneNumber"
+                      class="text-danger small">
+                </span>
+
+            </div>
+
+            <button id="update-profile-button"
+                    type="submit"
+                    class="profile-submit">
+                Save Changes
+            </button>
+
+        </form>
+
+        <div class="profile-info">
+            <strong>Account Information</strong>
+            <p class="mb-0 mt-1">
+                Keep your phone number up to date so the
+                clinic can contact you when necessary.
+            </p>
+        </div>
+
+    </div>
+
 </div>
 
 @section Scripts {

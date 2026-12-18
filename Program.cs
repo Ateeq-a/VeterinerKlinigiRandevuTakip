@@ -51,6 +51,11 @@ builder.Services.AddHttpContextAccessor();
 // MVC and API Controllers
 builder.Services.AddControllersWithViews();
 
+// Groq AI Assistant Service
+builder.Services.AddHttpClient<
+    IAiAssistantService,
+    GroqAiAssistantService>();
+
 // Shared Business Services
 builder.Services.AddScoped<
     IVeterinaryClinicService,
@@ -218,7 +223,7 @@ if (!app.Environment.IsDevelopment())
 // Static Files
 app.MapStaticAssets();
 
-// IMPORTANT: Register REST API controllers
+// REST API Controllers
 app.MapControllers();
 
 // MVC Routes

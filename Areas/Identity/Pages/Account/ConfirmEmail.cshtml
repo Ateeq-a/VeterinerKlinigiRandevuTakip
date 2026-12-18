@@ -1,8 +1,186 @@
 @page
 @model ConfirmEmailModel
+
 @{
-    ViewData["Title"] = "Confirm email";
+    ViewData["Title"] = "Confirm Email";
 }
 
-<h1>@ViewData["Title"]</h1>
-<partial name="_StatusMessage" model="Model.StatusMessage" />
+<style>
+    .confirm-page {
+        min-height: 620px;
+        padding: 55px 20px;
+        background: #f4f8f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .confirm-card {
+        width: 100%;
+        max-width: 800px;
+        background: white;
+        border-radius: 22px;
+        padding: 60px 45px;
+        text-align: center;
+        box-shadow: 0 15px 50px rgba(31, 61, 45, 0.08);
+    }
+
+    .confirm-logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 45px;
+    }
+
+    .confirm-logo-icon {
+        width: 46px;
+        height: 46px;
+        background: #198754;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .confirm-logo-name {
+        font-size: 23px;
+        font-weight: 800;
+        color: #203d30;
+    }
+
+    .confirm-icon {
+        width: 100px;
+        height: 100px;
+        background: #e9f5ed;
+        color: #198754;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 43px;
+        margin: 0 auto 28px;
+    }
+
+    .confirm-eyebrow {
+        color: #198754;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 14px;
+    }
+
+    .confirm-card h1 {
+        color: #203d30;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .confirm-description {
+        max-width: 520px;
+        margin: 0 auto 25px;
+        color: #87928b;
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .confirm-status {
+        max-width: 520px;
+        margin: 25px auto;
+        text-align: left;
+    }
+
+        .confirm-status .alert {
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+    .confirm-login-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px 35px;
+        background: #198754;
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+        .confirm-login-btn:hover {
+            background: #146c43;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .confirm-footer {
+        margin-top: 35px;
+        color: #a0aaa3;
+        font-size: 12px;
+    }
+
+    @@media (max-width: 576px) {
+        .confirm-card {
+            padding: 45px 22px;
+        }
+
+            .confirm-card h1 {
+                font-size: 26px;
+            }
+
+        .confirm-description {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<div class="confirm-page">
+
+    <div class="confirm-card">
+
+        <div class="confirm-logo">
+            <div class="confirm-logo-icon">VC</div>
+            <div class="confirm-logo-name">VetCare</div>
+        </div>
+
+        <div class="confirm-icon">
+            &#10003;
+        </div>
+
+        <div class="confirm-eyebrow">
+            EMAIL VERIFICATION
+        </div>
+
+        <h1>Email Confirmation</h1>
+
+        <p class="confirm-description">
+            Thank you for verifying your email address.
+            Your email confirmation request has been processed.
+            Check the status message below for the result.
+        </p>
+
+        <div class="confirm-status">
+            <partial name="_StatusMessage"
+                     model="Model.StatusMessage" />
+        </div>
+
+        <a asp-page="./Login"
+           class="confirm-login-btn">
+            Continue to Sign In
+        </a>
+
+        <div class="confirm-footer">
+            VetCare Veterinary Clinic · Professional care for your pets.
+        </div>
+
+    </div>
+
+</div>

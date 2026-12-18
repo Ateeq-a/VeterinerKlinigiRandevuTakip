@@ -920,3 +920,165 @@ body {
 .management-table td:nth-child(2) {
     min-width: 180px;
 }
+
+/* =========================
+   Identity Manage Pages
+   ========================= */
+
+.identity-manage-page {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+.identity-manage-grid {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.identity-manage-sidebar,
+.identity-manage-content {
+    border-radius: 24px;
+}
+
+.identity-manage-sidebar {
+    position: sticky;
+    top: 110px;
+}
+
+.identity-manage-nav .nav {
+    gap: 0.75rem;
+}
+
+.identity-manage-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1rem;
+    border-radius: 16px;
+    color: #50635a;
+    font-weight: 700;
+    background: transparent;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+    .identity-manage-nav .nav-link::before {
+        content: attr(data-step);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 10px;
+        background: #f2f7f3;
+        color: #7b8f84;
+        font-size: 0.85rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .identity-manage-nav .nav-link:hover {
+        background: #f7fbf8;
+        color: #173f35;
+        border-color: #e2eee7;
+    }
+
+    .identity-manage-nav .nav-link.active {
+        background: #eef8f1;
+        color: #159154;
+        border-color: #d7ecde;
+        box-shadow: inset 3px 0 0 #159154;
+    }
+
+        .identity-manage-nav .nav-link.active::before {
+            background: #159154;
+            color: #fff;
+        }
+
+.identity-manage-content h3 {
+    margin-bottom: 0.4rem;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #173f35;
+}
+
+.identity-manage-content > .row {
+    margin-top: 1.25rem;
+}
+
+.identity-manage-content .col-md-6,
+.identity-manage-content .col-md-4 {
+    width: 100%;
+    max-width: 100%;
+    flex: 0 0 100%;
+}
+
+.identity-manage-content .form-floating,
+.identity-manage-content .mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+.identity-manage-content .form-control {
+    min-height: 58px;
+    border-radius: 14px;
+    border: 1px solid #d8e7de;
+    box-shadow: none;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+    .identity-manage-content .form-control:focus {
+        border-color: #159154;
+        box-shadow: 0 0 0 0.2rem rgba(21, 145, 84, 0.12);
+    }
+
+.identity-manage-content .form-floating > label {
+    padding-left: 1rem;
+    color: #6d8176;
+}
+
+.identity-manage-content .btn-primary,
+.identity-manage-content .btn-success,
+.identity-manage-content button[type="submit"] {
+    border: none;
+    border-radius: 14px;
+    min-height: 54px;
+    font-weight: 800;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #159154, #117144);
+    box-shadow: none;
+}
+
+    .identity-manage-content .btn-primary:hover,
+    .identity-manage-content .btn-success:hover,
+    .identity-manage-content button[type="submit"]:hover {
+        background: linear-gradient(135deg, #117144, #0d5f39);
+    }
+
+.identity-manage-content .text-danger ul {
+    margin-bottom: 0;
+    padding-left: 1.1rem;
+}
+
+.identity-manage-content .alert,
+.identity-manage-content .validation-summary-errors,
+.identity-manage-content .validation-summary-valid {
+    border-radius: 14px;
+}
+
+.identity-manage-content .input-group-text {
+    border-radius: 0 14px 14px 0;
+}
+
+@media (max-width: 991.98px) {
+    .identity-manage-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .identity-manage-sidebar {
+        position: static;
+        top: auto;
+    }
+}

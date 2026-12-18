@@ -1,26 +1,33 @@
 @{
-    if (ViewData.TryGetValue("ParentLayout", out var parentLayout) && parentLayout !=  null)
-    {
-        Layout = parentLayout.ToString();
-    }
-    else
-    {
-        Layout = "/Areas/Identity/Pages/_Layout.cshtml";
-    }
+    Layout = "/Views/Shared/_Layout.cshtml";
 }
 
-<h1>Manage your account</h1>
+<div class="container management-page identity-manage-page">
+    <div class="management-header">
+        <div>
+            <span class="dashboard-eyebrow">ACCOUNT SETTINGS</span>
+            <h1>Manage Your Account</h1>
+            <p>Update your personal information and security settings.</p>
+        </div>
+    </div>
 
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
-    <div class="row">
-        <div class="col-md-3">
-            <partial name="_ManageNav" />
-        </div>
-        <div class="col-md-9">
+    <div class="identity-manage-grid">
+        <aside class="identity-manage-sidebar management-table-card">
+            <div class="management-card-heading">
+                <div>
+                    <h2>Account Menu</h2>
+                    <p>Quickly navigate between your account pages.</p>
+                </div>
+            </div>
+
+            <div class="identity-manage-nav">
+                <partial name="_ManageNav" />
+            </div>
+        </aside>
+
+        <section class="identity-manage-content management-table-card">
             @RenderBody()
-        </div>
+        </section>
     </div>
 </div>
 

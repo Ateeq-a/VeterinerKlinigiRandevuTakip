@@ -1,23 +1,227 @@
 @page
 @model RegisterConfirmationModel
+
 @{
-    ViewData["Title"] = "Register confirmation";
+    ViewData["Title"] = "Registration Confirmation";
 }
 
-<h1>@ViewData["Title"]</h1>
-@{
-    if (@Model.DisplayConfirmAccountLink)
-    {
-<p>
-    This app does not currently have a real email sender registered, see <a href="https://aka.ms/aspaccountconf">these docs</a> for how to configure a real email sender.
-    Normally this would be emailed: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Click here to confirm your account</a>
-</p>
+<style>
+    .register-confirm-page {
+        min-height: 620px;
+        padding: 55px 20px;
+        background: #f4f8f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
-    else
-    {
-<p>
-        Please check your email to confirm your account.
-</p>
-    }
-}
 
+    .register-confirm-card {
+        width: 100%;
+        max-width: 850px;
+        background: white;
+        border-radius: 22px;
+        padding: 60px 45px;
+        text-align: center;
+        box-shadow: 0 15px 50px rgba(31, 61, 45, 0.08);
+    }
+
+    .register-confirm-logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 45px;
+    }
+
+    .register-confirm-logo-icon {
+        width: 46px;
+        height: 46px;
+        background: #198754;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .register-confirm-logo-name {
+        font-size: 23px;
+        font-weight: 800;
+        color: #203d30;
+    }
+
+    .register-confirm-icon {
+        width: 100px;
+        height: 100px;
+        background: #e9f5ed;
+        color: #198754;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 43px;
+        margin: 0 auto 28px;
+    }
+
+    .register-confirm-eyebrow {
+        color: #198754;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 14px;
+    }
+
+    .register-confirm-card h1 {
+        color: #203d30;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .register-confirm-description {
+        max-width: 540px;
+        margin: 0 auto;
+        color: #87928b;
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .register-confirm-notice {
+        max-width: 520px;
+        margin: 30px auto;
+        padding: 20px;
+        background: #f4f8f5;
+        border: 1px solid #e1eee5;
+        border-radius: 12px;
+        color: #64776b;
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+    .register-confirm-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px 35px;
+        background: #198754;
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+        .register-confirm-link:hover {
+            background: #146c43;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .register-confirm-login {
+        margin-top: 25px;
+        color: #87928b;
+        font-size: 13px;
+    }
+
+        .register-confirm-login a {
+            color: #198754;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+            .register-confirm-login a:hover {
+                text-decoration: underline;
+            }
+
+    .register-confirm-footer {
+        margin-top: 35px;
+        color: #a0aaa3;
+        font-size: 12px;
+    }
+
+    @@media (max-width: 576px) {
+        .register-confirm-card {
+            padding: 45px 22px;
+        }
+
+            .register-confirm-card h1 {
+                font-size: 26px;
+            }
+
+        .register-confirm-description {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<div class="register-confirm-page">
+
+    <div class="register-confirm-card">
+
+        <div class="register-confirm-logo">
+            <div class="register-confirm-logo-icon">VC</div>
+            <div class="register-confirm-logo-name">VetCare</div>
+        </div>
+
+        <div class="register-confirm-icon">
+            &#10003;
+        </div>
+
+        <div class="register-confirm-eyebrow">
+            REGISTRATION SUCCESSFUL
+        </div>
+
+        <h1>Welcome to VetCare!</h1>
+
+        <p class="register-confirm-description">
+            Your account has been created successfully.
+            One final step remains before you can enjoy
+            all the services offered by our veterinary clinic.
+        </p>
+
+        @if (Model.DisplayConfirmAccountLink)
+        {
+            <div class="register-confirm-notice">
+                <strong>Email Confirmation Required</strong>
+                <p class="mb-0 mt-2">
+                    Email delivery is not currently configured.
+                    Use the button below to confirm your account.
+                </p>
+            </div>
+
+            <a id="confirm-link"
+               href="@Model.EmailConfirmationUrl"
+               class="register-confirm-link">
+                Confirm My Email
+            </a>
+        }
+        else
+        {
+            <div class="register-confirm-notice">
+                <strong>Check Your Email</strong>
+                <p class="mb-0 mt-2">
+                    Please check your inbox and follow
+                    the confirmation link to activate your account.
+                    Also check your spam folder.
+                </p>
+            </div>
+        }
+
+        <div class="register-confirm-login">
+            Already confirmed your email?
+
+            <a asp-page="./Login">
+                Sign In
+            </a>
+        </div>
+
+        <div class="register-confirm-footer">
+            VetCare Veterinary Clinic · Professional care for your pets.
+        </div>
+
+    </div>
+
+</div>

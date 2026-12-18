@@ -1,0 +1,1017 @@
+﻿@{
+    ViewData["Title"] = "AI Assistant";
+}
+
+<style>
+    .ai-page {
+        max-width: 1050px;
+        margin: 35px auto 55px;
+        padding: 0 18px;
+    }
+
+    .ai-container {
+        background: white;
+        border: 1px solid #e7eee9;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(30, 65, 45, 0.07);
+    }
+
+    .ai-header {
+        background: linear-gradient(135deg, #164b39, #21865c);
+        color: white;
+        padding: 27px 32px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .ai-avatar {
+        width: 55px;
+        height: 55px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.17);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .ai-header h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .ai-header p {
+        margin: 0;
+        font-size: 13px;
+        color: #d6eee0;
+    }
+
+    .ai-status {
+        margin-left: auto;
+        background: rgba(255,255,255,0.15);
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+        .ai-status span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: #a7f3c0;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+    .ai-chat-body {
+        min-height: 420px;
+        max-height: 600px;
+        overflow-y: auto;
+        padding: 35px;
+        background: #fbfdfb;
+    }
+
+    .ai-welcome {
+        max-width: 680px;
+        margin: 35px auto;
+        text-align: center;
+    }
+
+        .ai-welcome[hidden] {
+            display: none;
+        }
+
+    .ai-welcome-icon {
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 20px;
+        border-radius: 23px;
+        background: #e9f5ed;
+        color: #198754;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .ai-welcome h3 {
+        color: #194a36;
+        font-size: 25px;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .ai-welcome > p {
+        color: #718078;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .ai-suggestions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-top: 30px;
+        text-align: left;
+    }
+
+    .ai-suggestion {
+        padding: 16px;
+        background: white;
+        border: 1px solid #e3ece5;
+        border-radius: 13px;
+        cursor: pointer;
+        text-align: left;
+        transition: 0.2s;
+    }
+
+        .ai-suggestion:hover {
+            border-color: #198754;
+            background: #f2faf4;
+            transform: translateY(-2px);
+        }
+
+        .ai-suggestion strong {
+            display: block;
+            color: #28543d;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .ai-suggestion p {
+            color: #849188;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .ai-messages {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .ai-message-row {
+        display: flex;
+        flex-direction: column;
+        max-width: 85%;
+        min-width: 0;
+    }
+
+        .ai-message-row.user {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .ai-message-row.assistant {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+    .ai-message-label {
+        font-size: 11px;
+        color: #829087;
+        margin-bottom: 6px;
+        font-weight: 700;
+    }
+
+    .ai-message {
+        padding: 16px 20px;
+        border-radius: 15px;
+        font-size: 13px;
+        line-height: 1.9;
+        overflow-wrap: anywhere;
+        text-align: start;
+        unicode-bidi: plaintext;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .ai-message-row.user .ai-message {
+        background: #198754;
+        color: white;
+        border-bottom-right-radius: 4px;
+        white-space: pre-wrap;
+    }
+
+    .ai-message-row.assistant .ai-message {
+        background: white;
+        color: #405448;
+        border: 1px solid #e3ece5;
+        border-bottom-left-radius: 4px;
+        width: 100%;
+        white-space: normal;
+    }
+
+    /* Markdown formatting */
+
+    .ai-message strong {
+        font-weight: 800;
+        color: #194a36;
+    }
+
+    .ai-message em {
+        font-style: italic;
+    }
+
+    .ai-message del {
+        text-decoration: line-through;
+    }
+
+    .ai-message p {
+        margin: 0 0 12px;
+    }
+
+        .ai-message p:last-child {
+            margin-bottom: 0;
+        }
+
+    .ai-message h3,
+    .ai-message h4 {
+        color: #194a36;
+        font-weight: 800;
+        margin: 17px 0 10px;
+    }
+
+    .ai-message h3 {
+        font-size: 16px;
+    }
+
+    .ai-message h4 {
+        font-size: 14px;
+    }
+
+    .ai-message ul,
+    .ai-message ol {
+        padding-inline-start: 23px;
+        margin: 10px 0 15px;
+    }
+
+    .ai-message li {
+        margin-bottom: 7px;
+        line-height: 1.8;
+    }
+
+    .ai-message code {
+        background: #edf5ef;
+        color: #176b43;
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-size: 12px;
+    }
+
+    .ai-markdown-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        margin: 14px 0;
+        border: 1px solid #e1ebe3;
+        border-radius: 10px;
+    }
+
+    .ai-markdown-table {
+        width: 100%;
+        min-width: 380px;
+        border-collapse: collapse;
+        font-size: 12px;
+        line-height: 1.6;
+        text-align: start;
+    }
+
+        .ai-markdown-table th {
+            background: #eaf5ed;
+            color: #194a36;
+            font-weight: 800;
+            padding: 12px;
+            border-bottom: 1px solid #dce9df;
+            text-align: start;
+            white-space: normal;
+        }
+
+        .ai-markdown-table td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #edf1ed;
+            color: #405448;
+            vertical-align: top;
+        }
+
+        .ai-markdown-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .ai-markdown-table tbody tr:nth-child(even) {
+            background: #f8fbf8;
+        }
+
+    .ai-message blockquote {
+        border-inline-start: 3px solid #198754;
+        padding: 8px 14px;
+        margin: 12px 0;
+        background: #f5faf6;
+        color: #64766a;
+    }
+
+    .ai-message pre {
+        overflow-x: auto;
+        background: #f2f6f3;
+        padding: 13px;
+        border-radius: 9px;
+        margin: 12px 0;
+    }
+
+        .ai-message pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+    .ai-message hr {
+        border: 0;
+        border-top: 1px solid #e3ece5;
+        margin: 15px 0;
+    }
+
+    .ai-composer {
+        padding: 22px 30px;
+        background: white;
+        border-top: 1px solid #edf1ed;
+    }
+
+    .ai-input-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid #dce8df;
+        border-radius: 15px;
+        padding: 8px 10px 8px 17px;
+        background: #fbfdfb;
+    }
+
+        .ai-input-wrapper:focus-within {
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25,135,84,0.08);
+        }
+
+        .ai-input-wrapper textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            resize: none;
+            background: transparent;
+            padding: 10px 0;
+            font-size: 13px;
+            color: #53665a;
+        }
+
+    .ai-send-button {
+        background: #198754;
+        color: white;
+        border: none;
+        border-radius: 11px;
+        padding: 11px 19px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .ai-send-button:hover {
+            background: #146c43;
+        }
+
+        .ai-send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+    .ai-disclaimer {
+        text-align: center;
+        color: #9aa59e;
+        font-size: 11px;
+        margin-top: 13px;
+    }
+
+    @@media (max-width: 600px) {
+        .ai-header {
+            padding: 20px;
+        }
+
+        .ai-status {
+            display: none;
+        }
+
+        .ai-chat-body {
+            padding: 20px 14px;
+        }
+
+        .ai-suggestions {
+            grid-template-columns: 1fr;
+        }
+
+        .ai-composer {
+            padding: 15px;
+        }
+
+        .ai-message-row {
+            max-width: 95%;
+        }
+
+        .ai-markdown-table {
+            min-width: 320px;
+        }
+    }
+</style>
+
+<div class="ai-page">
+
+    <div class="ai-container">
+
+        <div class="ai-header">
+
+            <div class="ai-avatar">AI</div>
+
+            <div>
+                <h2>VetCare AI Assistant</h2>
+                <p>Your personal pet care assistant</p>
+            </div>
+
+            <div class="ai-status">
+                <span></span>
+                Records Mode
+            </div>
+
+        </div>
+
+        <div class="ai-chat-body" id="chatBody">
+
+            <div class="ai-welcome" id="welcomeMessage">
+
+                <div class="ai-welcome-icon">AI</div>
+
+                <h3>How can I help your pet today?</h3>
+
+                <p>
+                    Ask about your registered pets,
+                    vaccination schedules and upcoming appointments.
+                </p>
+
+                <div class="ai-suggestions">
+
+                    <button type="button"
+                            class="ai-suggestion"
+                            data-question="Show me my pets">
+
+                        <strong>My Pets</strong>
+                        <p>Show me the pets registered in my account.</p>
+
+                    </button>
+
+                    <button type="button"
+                            class="ai-suggestion"
+                            data-question="Show me my vaccination schedule">
+
+                        <strong>Vaccination Schedule</strong>
+                        <p>When is my pet's next vaccination?</p>
+
+                    </button>
+
+                    <button type="button"
+                            class="ai-suggestion"
+                            data-question="Show me my upcoming appointments">
+
+                        <strong>Appointments</strong>
+                        <p>Show me my upcoming appointments.</p>
+
+                    </button>
+
+                    <button type="button"
+                            class="ai-suggestion"
+                            data-question="Tell me about my pets">
+
+                        <strong>Pet Information</strong>
+                        <p>Tell me about my registered animals.</p>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="ai-messages" id="messages"></div>
+
+        </div>
+
+        <div class="ai-composer">
+
+            <form id="chatForm"
+                  action="@Url.Action("Ask", "AiAssistant")"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="ai-input-wrapper">
+
+                    <textarea id="question"
+                              name="question"
+                              rows="1"
+                              placeholder="Ask anything about your pet..."
+                              required></textarea>
+
+                    <button type="submit"
+                            class="ai-send-button"
+                            id="sendButton">
+                        Send
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div class="ai-disclaimer">
+                Answers are based on the records saved in your VetCare account.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    (() => {
+
+        const form = document.getElementById("chatForm");
+        const questionInput = document.getElementById("question");
+        const sendButton = document.getElementById("sendButton");
+        const messages = document.getElementById("messages");
+        const welcome = document.getElementById("welcomeMessage");
+        const chatBody = document.getElementById("chatBody");
+
+        let isSending = false;
+
+        // Safely render inline Markdown without inserting HTML.
+        function appendInlineMarkdown(parent, text) {
+
+            const pattern =
+                /(\*\*[\s\S]+?\*\*|__[\s\S]+?__|~~[\s\S]+?~~|`[^`]+`|\*[^*\n]+\*)/g;
+
+            let lastIndex = 0;
+            let match;
+
+            while ((match = pattern.exec(text)) !== null) {
+
+                if (match.index > lastIndex) {
+                    parent.appendChild(
+                        document.createTextNode(
+                            text.substring(lastIndex, match.index)
+                        )
+                    );
+                }
+
+                const token = match[0];
+                const content = token.substring(
+                    token.startsWith("**") || token.startsWith("__") ||
+                        token.startsWith("~~") ? 2 : 1,
+                    token.startsWith("**") || token.startsWith("__") ||
+                        token.startsWith("~~") ? token.length - 2 : token.length - 1
+                );
+
+                let element;
+
+                if (token.startsWith("**") || token.startsWith("__")) {
+                    element = document.createElement("strong");
+                }
+                else if (token.startsWith("~~")) {
+                    element = document.createElement("del");
+                }
+                else if (token.startsWith("`")) {
+                    element = document.createElement("code");
+                }
+                else {
+                    element = document.createElement("em");
+                }
+
+                element.textContent = content;
+                parent.appendChild(element);
+
+                lastIndex = pattern.lastIndex;
+            }
+
+            if (lastIndex < text.length) {
+                parent.appendChild(
+                    document.createTextNode(text.substring(lastIndex))
+                );
+            }
+        }
+
+        function isTableSeparator(line) {
+
+            return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/
+                .test(line.trim());
+        }
+
+        function splitTableRow(line) {
+
+            let value = line.trim();
+
+            if (value.startsWith("|")) {
+                value = value.substring(1);
+            }
+
+            if (value.endsWith("|")) {
+                value = value.substring(0, value.length - 1);
+            }
+
+            return value.split("|").map(cell => cell.trim());
+        }
+
+        function isTableStart(lines, index) {
+
+            return index + 1 < lines.length &&
+                lines[index].includes("|") &&
+                isTableSeparator(lines[index + 1]);
+        }
+
+        function renderTable(container, lines, startIndex) {
+
+            const headers = splitTableRow(lines[startIndex]);
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "ai-markdown-table-wrap";
+
+            const table = document.createElement("table");
+            table.className = "ai-markdown-table";
+
+            const thead = document.createElement("thead");
+            const headerRow = document.createElement("tr");
+
+            headers.forEach(header => {
+
+                const th = document.createElement("th");
+                appendInlineMarkdown(th, header);
+                headerRow.appendChild(th);
+
+            });
+
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            let index = startIndex + 2;
+
+            while (index < lines.length &&
+                lines[index].trim() !== "" &&
+                lines[index].includes("|")) {
+
+                const cells = splitTableRow(lines[index]);
+                const row = document.createElement("tr");
+
+                headers.forEach((header, cellIndex) => {
+
+                    const td = document.createElement("td");
+
+                    appendInlineMarkdown(
+                        td,
+                        cells[cellIndex] || ""
+                    );
+
+                    row.appendChild(td);
+
+                });
+
+                tbody.appendChild(row);
+                index++;
+            }
+
+            table.appendChild(tbody);
+            wrapper.appendChild(table);
+            container.appendChild(wrapper);
+
+            return index;
+        }
+
+        function renderMarkdown(container, markdown) {
+
+            container.replaceChildren();
+
+            const lines = String(markdown)
+                .replace(/\r\n?/g, "\n")
+                .split("\n");
+
+            let index = 0;
+
+            while (index < lines.length) {
+
+                const line = lines[index];
+                const trimmed = line.trim();
+
+                if (!trimmed) {
+                    index++;
+                    continue;
+                }
+
+                // Markdown tables
+                if (isTableStart(lines, index)) {
+
+                    index = renderTable(
+                        container,
+                        lines,
+                        index
+                    );
+
+                    continue;
+                }
+
+                // Code blocks
+                if (trimmed.startsWith("```")) {
+
+                    index++;
+
+                    const pre = document.createElement("pre");
+                    const code = document.createElement("code");
+
+                    const codeLines = [];
+
+                    while (index < lines.length &&
+                        !lines[index].trim().startsWith("```")) {
+
+                        codeLines.push(lines[index]);
+                        index++;
+                    }
+
+                    code.textContent = codeLines.join("\n");
+
+                    pre.appendChild(code);
+                    container.appendChild(pre);
+
+                    index++;
+                    continue;
+                }
+
+                // Headings
+                const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
+
+                if (headingMatch) {
+
+                    const heading = document.createElement(
+                        headingMatch[1].length <= 2 ? "h3" : "h4"
+                    );
+
+                    appendInlineMarkdown(
+                        heading,
+                        headingMatch[2]
+                    );
+
+                    container.appendChild(heading);
+                    index++;
+                    continue;
+                }
+
+                // Horizontal divider
+                if (/^([-*_])\1{2,}$/.test(trimmed)) {
+
+                    container.appendChild(
+                        document.createElement("hr")
+                    );
+
+                    index++;
+                    continue;
+                }
+
+                // Unordered lists
+                if (/^\s*[-*+]\s+/.test(line)) {
+
+                    const list = document.createElement("ul");
+
+                    while (index < lines.length &&
+                        /^\s*[-*+]\s+/.test(lines[index])) {
+
+                        const item = document.createElement("li");
+
+                        appendInlineMarkdown(
+                            item,
+                            lines[index].replace(/^\s*[-*+]\s+/, "")
+                        );
+
+                        list.appendChild(item);
+                        index++;
+                    }
+
+                    container.appendChild(list);
+                    continue;
+                }
+
+                // Ordered lists
+                if (/^\s*\d+\.\s+/.test(line)) {
+
+                    const list = document.createElement("ol");
+
+                    while (index < lines.length &&
+                        /^\s*\d+\.\s+/.test(lines[index])) {
+
+                        const item = document.createElement("li");
+
+                        appendInlineMarkdown(
+                            item,
+                            lines[index].replace(/^\s*\d+\.\s+/, "")
+                        );
+
+                        list.appendChild(item);
+                        index++;
+                    }
+
+                    container.appendChild(list);
+                    continue;
+                }
+
+                // Blockquotes
+                if (trimmed.startsWith(">")) {
+
+                    const quote = document.createElement("blockquote");
+
+                    while (index < lines.length &&
+                        lines[index].trim().startsWith(">")) {
+
+                        const paragraph = document.createElement("p");
+
+                        appendInlineMarkdown(
+                            paragraph,
+                            lines[index].trim().replace(/^>\s?/, "")
+                        );
+
+                        quote.appendChild(paragraph);
+                        index++;
+                    }
+
+                    container.appendChild(quote);
+                    continue;
+                }
+
+                // Regular paragraphs
+                const paragraph = document.createElement("p");
+
+                while (index < lines.length &&
+                    lines[index].trim() !== "" &&
+                    !isTableStart(lines, index) &&
+                    !/^#{1,6}\s+/.test(lines[index].trim()) &&
+                    !/^\s*[-*+]\s+/.test(lines[index]) &&
+                    !/^\s*\d+\.\s+/.test(lines[index]) &&
+                    !lines[index].trim().startsWith("```") &&
+                    !lines[index].trim().startsWith(">") &&
+                    !/^([-*_])\1{2,}$/.test(lines[index].trim())) {
+
+                    if (paragraph.childNodes.length > 0) {
+                        paragraph.appendChild(
+                            document.createElement("br")
+                        );
+                    }
+
+                    appendInlineMarkdown(
+                        paragraph,
+                        lines[index]
+                    );
+
+                    index++;
+                }
+
+                if (paragraph.childNodes.length > 0) {
+                    container.appendChild(paragraph);
+                }
+            }
+        }
+
+        function addMessage(text, sender) {
+
+            const row = document.createElement("div");
+            row.className = "ai-message-row " + sender;
+
+            const label = document.createElement("div");
+            label.className = "ai-message-label";
+
+            label.textContent =
+                sender === "user" ? "You" : "VetCare Assistant";
+
+            const bubble = document.createElement("div");
+            bubble.className = "ai-message";
+            bubble.dir = "auto";
+
+            if (sender === "assistant") {
+                renderMarkdown(bubble, text);
+            }
+            else {
+                bubble.textContent = text;
+            }
+
+            row.appendChild(label);
+            row.appendChild(bubble);
+
+            messages.appendChild(row);
+
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            return row;
+        }
+
+        async function sendQuestion(question) {
+
+            if (!question || isSending) {
+                return;
+            }
+
+            isSending = true;
+
+            welcome.hidden = true;
+
+            addMessage(question, "user");
+
+            questionInput.value = "";
+
+            sendButton.disabled = true;
+            sendButton.textContent = "Sending...";
+
+            questionInput.disabled = true;
+
+            const loadingMessage = addMessage(
+                "Checking your records...",
+                "assistant"
+            );
+
+            try {
+
+                const formData = new FormData(form);
+                formData.set("question", question);
+
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: new URLSearchParams(formData),
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Request failed: " + response.status
+                    );
+                }
+
+                const data = await response.json();
+
+                loadingMessage.remove();
+
+                addMessage(
+                    data.answer || "No response was received.",
+                    "assistant"
+                );
+
+            }
+            catch (error) {
+
+                loadingMessage.remove();
+
+                addMessage(
+                    "Something went wrong. Please try again.",
+                    "assistant"
+                );
+
+                console.error(error);
+
+            }
+            finally {
+
+                isSending = false;
+
+                sendButton.disabled = false;
+                sendButton.textContent = "Send";
+
+                questionInput.disabled = false;
+                questionInput.focus();
+
+            }
+        }
+
+        form.addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            sendQuestion(questionInput.value.trim());
+
+        });
+
+        document.querySelectorAll(".ai-suggestion").forEach(button => {
+
+            button.addEventListener("click", function () {
+
+                sendQuestion(this.dataset.question);
+
+            });
+
+        });
+
+    })();
+</script>
