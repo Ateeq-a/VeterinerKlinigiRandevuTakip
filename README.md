@@ -1,5 +1,13 @@
 # VetCare - Veteriner Klinik Yönetim Sistemi
 
+**Öğrenci Numarası:** B231200569
+
+**Adı Soyadı:** ATEIK AHMED MUBARAK HESN
+
+**GitHub:** https://github.com/Ateeq-a/VeterinerKlinigiRandevuTakip
+
+---
+
 ## 1. Proje Hakkında
 
 VetCare, veteriner kliniklerinin günlük operasyonlarını dijital ortamda yönetmek için geliştirilmiş web tabanlı bir Veteriner Klinik Yönetim Sistemidir.
@@ -64,6 +72,15 @@ Projenin temel amacı, veteriner kliniklerinde randevu ve hasta yönetimini kola
 - MCP (Model Context Protocol) sunucu entegrasyonu.
 - Veteriner kliniği işlemleri için MCP araçlarının kullanılması.
 
+### REST API
+- Evcil hayvan kayıtlarının API üzerinden görüntülenmesi.
+- Yeni evcil hayvan kaydı oluşturulması.
+- Evcil hayvan bilgilerinin güncellenmesi.
+- Evcil hayvan kayıtlarının silinmesi.
+- API üzerinden veri doğrulama ve filtreleme işlemleri.
+- HTTP durum kodlarının kullanılması.
+- Kimlik doğrulama ve Anti-Forgery güvenlik kontrolleri.
+
 ## 3. Kullanılan Teknolojiler
 
 | Teknoloji | Kullanım Amacı |
@@ -77,6 +94,7 @@ Projenin temel amacı, veteriner kliniklerinde randevu ve hasta yönetimini kola
 | HTML5 | Sayfa yapısı |
 | CSS3 | Tasarım ve stil |
 | JavaScript | İstemci tarafı işlemler |
+| REST API | Uygulama programlama arayüzü |
 | Groq AI API | Yapay zekâ entegrasyonu |
 | Model Context Protocol (MCP) | Yapay zekâ ve uygulama araçları entegrasyonu |
 
@@ -89,6 +107,9 @@ VeterinerKlinigiRandevuTakip/
 │   └── Identity/
 │
 ├── Controllers/
+│   ├── Api/
+│   ├── AdminController.cs
+│   └── ...
 │
 ├── Data/
 │   ├── ApplicationDbContext.cs
@@ -97,6 +118,7 @@ VeterinerKlinigiRandevuTakip/
 ├── DTOs/
 │
 ├── Mcp/
+│   └── VeterinaryClinicMcpTools.cs
 │
 ├── Models/
 │   ├── Appointment.cs
@@ -114,6 +136,9 @@ VeterinerKlinigiRandevuTakip/
 ├── Views/
 │
 ├── wwwroot/
+│
+├── docs/
+│   └── screenshots/
 │
 ├── Program.cs
 ├── appsettings.json
@@ -267,7 +292,163 @@ Sistemde Entity Framework Core kullanılarak aşağıdaki ilişkiler oluşturulm
 - Kullanıcılar birden fazla evcil hayvan kaydına sahip olabilir.
 - Veteriner profilleri isteğe bağlı olarak bir Identity hesabına bağlanabilir.
 
-## 7. Kurulum ve Çalıştırma
+## 7. REST API Dokümantasyonu
+
+Projede ASP.NET Core Web API kullanılarak uygulamanın temel işlemlerini gerçekleştiren API controller yapısı oluşturulmuştur.
+
+### 7.1 API Endpoint'leri
+
+#### Pets API
+
+Base Route: `/api/pets`
+
+| HTTP Method | Endpoint | Açıklama |
+|---|---|---|
+| GET | `/api/pets` | Kullanıcının evcil hayvanlarını listeler. |
+| GET | `/api/pets/{id}` | Belirli bir evcil hayvanın bilgilerini getirir. |
+| POST | `/api/pets` | Yeni evcil hayvan oluşturur. |
+| PUT | `/api/pets/{id}` | Evcil hayvan bilgilerini günceller. |
+| DELETE | `/api/pets/{id}` | Evcil hayvan kaydını siler. |
+
+#### Security API
+
+Base Route: `/api/security`
+
+| HTTP Method | Endpoint | Açıklama |
+|---|---|---|
+| GET | `/api/security/csrf-token` | CSRF doğrulama token'ı oluşturur. |
+
+### 7.2 API Özellikleri
+
+- API controller'larında `[ApiController]` kullanılmıştır.
+- Yetkisiz erişimi önlemek için `[Authorize]` uygulanmıştır.
+- Kullanıcılar yalnızca kendi evcil hayvan kayıtlarına erişebilir.
+- Veri doğrulama işlemleri Data Annotations ve ModelState üzerinden gerçekleştirilir.
+- POST, PUT ve DELETE işlemlerinde Anti-Forgery doğrulaması uygulanır.
+- Başarılı kayıt işlemlerinde HTTP 201 Created yanıtı döndürülür.
+- Başarılı silme işlemlerinde HTTP 204 No Content yanıtı döndürülür.
+- İlgili kayıt bulunamadığında HTTP 404 Not Found yanıtı döndürülür.
+- İlişkili randevu veya aşı kaydı bulunan hayvanların silinmesi HTTP 409 Conflict ile engellenir.
+
+### 7.3 API İstek ve Yanıt Örneği
+
+Yeni evcil hayvan oluşturmak için:
+
+```http
+POST /api/pets
+Content-Type: application/json
+```
+
+Örnek JSON isteği:
+
+```json
+{
+    "name": "Luna",
+    "species": "Cat",
+    "breed": "Persian",
+    "birthDate": "2023-05-14T00:00:00",
+    "weightKg": 4.5
+}
+```
+
+Başarılı işlemde HTTP 201 Created yanıtı döndürülür.
+
+Örnek yanıt:
+
+```json
+{
+    "id": 1,
+    "name": "Luna",
+    "species": "Cat",
+    "breed": "Persian",
+    "birthDate": "2023-05-14T00:00:00",
+    "weightKg": 4.5,
+    "photoPath": null
+}
+```
+
+API işlemleri kimlik doğrulaması ve Anti-Forgery koruması kapsamında gerçekleştirilir.
+
+## 8. Yapay Zekâ ve MCP Entegrasyonu
+
+Projede Groq AI API kullanılarak yapay zekâ destekli bir asistan geliştirilmiştir.
+
+Ayrıca Model Context Protocol (MCP) entegrasyonu sayesinde uygulamanın belirli işlevleri MCP araçları aracılığıyla kullanılabilir.
+
+MCP sunucusu `/mcp` endpoint'i üzerinden HTTP transport ile çalışacak şekilde yapılandırılmıştır.
+
+MCP araçları `VeterinaryClinicMcpTools.cs` dosyasında tanımlanmıştır.
+
+### 8.1 MCP Araçları
+
+Projede üç MCP aracı bulunmaktadır.
+
+#### 1. get_available_slots
+
+Seçilen hizmet ve tarih için uygun veterinerleri ve randevu saatlerini getirir.
+
+Parametreler:
+- serviceId: Hizmetin ID numarası.
+- date: Randevu tarihi (yyyy-MM-dd).
+
+Özellikleri:
+- Uygun veterinerleri listeler.
+- Uygun randevu saatlerini getirir.
+- Veri okuma işlemi gerçekleştirir.
+
+#### 2. get_vaccination_schedule
+
+Giriş yapmış kullanıcının evcil hayvanına ait aşı geçmişini ve yaklaşan aşı tarihlerini getirir.
+
+Parametre:
+- petName: Evcil hayvanın adı.
+
+Özellikleri:
+- Aşı geçmişini listeler.
+- Sonraki aşı tarihlerini gösterir.
+- Kullanıcının kendi evcil hayvan verilerini kullanır.
+
+#### 3. create_appointment
+
+Giriş yapmış kullanıcının evcil hayvanı için yeni randevu oluşturur.
+
+Parametreler:
+- petId: Evcil hayvan ID numarası.
+- veterinarianId: Veteriner ID numarası.
+- serviceId: Hizmet ID numarası.
+- appointmentDate: Randevu tarihi ve saati.
+
+Özellikleri:
+- Yeni randevu oluşturur.
+- Randevuyu giriş yapmış kullanıcının evcil hayvanıyla ilişkilendirir.
+- Yeni randevu Pending durumunda oluşturulur.
+
+### 8.2 MCP Testleri
+
+MCP araçları MCP Inspector üzerinden test edilmiştir.
+
+| MCP Aracı | Test |
+|---|---|
+| get_available_slots | Uygun randevu saatlerini getirme |
+| get_vaccination_schedule | Aşı geçmişini getirme |
+| create_appointment | Yeni randevu oluşturma |
+
+Üç MCP aracının da test işlemleri gerçekleştirilmiştir.
+
+## 9. Güvenlik
+
+Projede ASP.NET Core Identity kullanılarak kullanıcı kimlik doğrulama ve rol tabanlı yetkilendirme sağlanmaktadır.
+
+- Kullanıcı parolaları Identity tarafından güvenli şekilde yönetilir.
+- Kullanıcı rolleri üzerinden erişim kontrolü sağlanır.
+- API işlemlerinde yetkilendirme kontrolü uygulanır.
+- Kullanıcılar yalnızca kendi evcil hayvan kayıtlarına erişebilir.
+- Veritabanı işlemlerinde Entity Framework Core kullanılır.
+- API yazma işlemlerinde Anti-Forgery koruması uygulanır.
+- MCP araçlarında kimlik doğrulama kontrolü uygulanır.
+- API anahtarları ve gizli bilgiler GitHub üzerinde paylaşılmamalıdır.
+
+## 10. Kurulum ve Çalıştırma
 
 ### Gereksinimler
 
@@ -277,13 +458,14 @@ Projeyi çalıştırmak için aşağıdaki yazılımlar gereklidir:
 - .NET 10 SDK
 - Microsoft SQL Server veya SQL Server LocalDB
 - Entity Framework Core Tools
+- Git
 
 ### Projenin İndirilmesi
 
 GitHub üzerinden projeyi klonlayın:
 
 ```bash
-git clone REPOSITORY_URL
+git clone https://github.com/Ateeq-a/VeterinerKlinigiRandevuTakip.git
 ```
 
 Proje klasörüne girin:
@@ -308,18 +490,16 @@ cd VeterinerKlinigiRandevuTakip
 
 Mevcut bağlantı ayarınız çalışıyorsa değiştirmeniz gerekmez.
 
-### Veritabanının Oluşturulması
-
-Projedeki migration dosyaları mevcutsa aşağıdaki komutla veritabanını güncelleyin:
-
-```bash
-dotnet ef database update
-```
-
 ### Paketlerin Yüklenmesi
 
 ```bash
 dotnet restore
+```
+
+### Veritabanının Güncellenmesi
+
+```bash
+dotnet ef database update
 ```
 
 ### Projenin Çalıştırılması
@@ -330,27 +510,79 @@ dotnet run
 
 Uygulama çalıştıktan sonra terminalde gösterilen yerel adres üzerinden web sitesine erişebilirsiniz.
 
-## 8. Yapay Zekâ ve MCP Entegrasyonu
+## 11. Ekran Görüntüleri ve Test Kanıtları
 
-Projede Groq AI API kullanılarak yapay zekâ destekli bir asistan geliştirilmiştir.
+Bu bölümde projenin veritabanı yapısını, MCP araçlarının test sonuçlarını, REST API işlemlerini ve web uygulamasının kullanıcı arayüzünü gösteren ekran görüntüleri yer almaktadır.
 
-Ayrıca Model Context Protocol (MCP) entegrasyonu sayesinde uygulamanın belirli işlevleri MCP araçları aracılığıyla kullanılabilir.
+### 11.1 Veritabanı
 
-MCP sunucusu `/mcp` endpoint'i üzerinden HTTP transport ile çalışacak şekilde yapılandırılmıştır.
+#### Database ER Diagram
 
-MCP yapılandırması için uygulamanın gerekli API anahtarı ve kullanıcı bilgileri güvenli şekilde ayarlanmalıdır.
+![Database ER Diagram](docs/screenshots/database-er-diagram.png)
 
-## 9. Güvenlik
+#### Database Tables
 
-Projede ASP.NET Core Identity kullanılarak kullanıcı kimlik doğrulama ve rol tabanlı yetkilendirme sağlanmaktadır.
+![Database Tables](docs/screenshots/database-tables.png)
 
-- Kullanıcı parolaları Identity tarafından güvenli şekilde yönetilir.
-- Kullanıcı rolleri üzerinden erişim kontrolü sağlanır.
-- Veritabanı ilişkilerinde Entity Framework Core kullanılır.
-- MCP erişimi için kimlik doğrulama mekanizmaları uygulanır.
-- API anahtarları ve gizli bilgiler GitHub üzerinde paylaşılmamalıdır.
+### 11.2 MCP Tools Testleri
 
-## 10. Geliştirici
+#### get_available_slots
+
+![Available Slots Test](docs/screenshots/mcp-available-slots.png)
+
+#### create_appointment
+
+![Create Appointment Test](docs/screenshots/mcp-create-appointment.png)
+
+#### get_vaccination_schedule
+
+![Vaccination Schedule Test](docs/screenshots/mcp-vaccination-schedule.png)
+
+### 11.3 REST API Testleri
+
+#### Pets API
+
+![Pets API](docs/screenshots/rest-api-pets.png)
+
+#### Appointments API
+
+![Appointments API](docs/screenshots/rest-api-appointments.png)
+
+#### Vaccine Records API
+
+![Vaccine Records API](docs/screenshots/rest-api-vaccine-records.png)
+
+### 11.4 Web Application Screenshots
+
+#### Home Page
+
+![Home Page](docs/screenshots/ui-home.png)
+
+#### Login Page
+
+![Login Page](docs/screenshots/ui-login.png)
+
+#### Admin Dashboard
+
+![Admin Dashboard](docs/screenshots/ui-admin-dashboard.png)
+
+#### My Pets
+
+![My Pets](docs/screenshots/ui-my-pets.png)
+
+#### Create New Pet
+
+![Create New Pet](docs/screenshots/ui-create-pet.png)
+
+#### Appointments
+
+![Appointments](docs/screenshots/ui-appointments.png)
+
+#### Vaccinations
+
+![Vaccinations](docs/screenshots/ui-vaccinations.png)
+
+## 12. Geliştirici
 
 **Proje Adı:** Veteriner Klinik Randevu Takip Sistemi (VetCare)
 
@@ -360,7 +592,11 @@ Projede ASP.NET Core Identity kullanılarak kullanıcı kimlik doğrulama ve rol
 
 **Platform:** ASP.NET Core MVC
 
+**Framework:** .NET 10
+
 **Veritabanı:** Microsoft SQL Server
+
+**GitHub:** https://github.com/Ateeq-a/VeterinerKlinigiRandevuTakip
 
 ---
 
