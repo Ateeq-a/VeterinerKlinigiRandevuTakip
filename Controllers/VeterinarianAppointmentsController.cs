@@ -34,7 +34,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                     v.IsActive);
         }
 
-        // GET: VeterinarianAppointments
         public async Task<IActionResult> Index()
         {
             var veterinarian =
@@ -55,7 +54,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             return View(appointments);
         }
 
-        // GET: VeterinarianAppointments/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -81,7 +79,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             return View(appointment);
         }
 
-        // POST: VeterinarianAppointments/Confirm/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Confirm(int id)
@@ -111,7 +108,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: VeterinarianAppointments/Reject/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reject(int id)
@@ -141,12 +137,11 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: VeterinarianAppointments/Complete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Complete(
             int id,
-            string? examinationNote)
+            string? ExaminationNote)
         {
             var veterinarian =
                 await GetCurrentVeterinarianAsync();
@@ -155,6 +150,8 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                 return Forbid();
 
             var appointment = await _context.Appointments
+                .Include(a => a.Pet)
+                .Include(a => a.Service)
                 .FirstOrDefaultAsync(a =>
                     a.Id == id &&
                     a.VeterinarianId == veterinarian.Id);
@@ -166,20 +163,24 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                 return BadRequest(
                     "Only confirmed appointments can be completed.");
 
-            if (examinationNote != null &&
-                examinationNote.Length > 2000)
+            if (string.IsNullOrWhiteSpace(ExaminationNote))
             {
                 ModelState.AddModelError(
-                    "examinationNote",
-                    "The examination note cannot exceed 2000 characters.");
-
-                return BadRequest(ModelState);
+                    nameof(Appointment.ExaminationNote),
+                    "Examination notes are required.");
+            }
+            else if (ExaminationNote.Length > 2000)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.ExaminationNote),
+                    "Examination notes cannot exceed 2000 characters.");
             }
 
+            if (!ModelState.IsValid)
+                return View("Details", appointment);
+
             appointment.ExaminationNote =
-                string.IsNullOrWhiteSpace(examinationNote)
-                    ? null
-                    : examinationNote.Trim();
+                ExaminationNote!.Trim();
 
             appointment.Status = "Completed";
 

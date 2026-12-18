@@ -2,128 +2,543 @@
 
 @{
     ViewData["Title"] = "Book Appointment";
+
+    var selectedDate = Model is not null && Model.AppointmentDate != default
+        ? Model.AppointmentDate.ToString("yyyy-MM-dd")
+        : "";
+
+    var originalVeterinarianId = Model?.VeterinarianId ?? 0;
+
+    var originalAppointmentDate =
+        Model is not null && Model.AppointmentDate != default
+            ? Model.AppointmentDate.ToString("yyyy-MM-ddTHH:mm")
+            : "";
 }
 
-<div class="container management-page">
+<style>
+    .booking-page {
+        max-width: 950px;
+        margin: 40px auto 60px;
+    }
 
-    <div class="management-header">
+    .booking-card {
+        background: white;
+        border: 1px solid #e5ece7;
+        border-radius: 18px;
+        box-shadow: 0 8px 28px rgba(30, 65, 45, .06);
+        overflow: hidden;
+    }
+
+    .booking-heading {
+        background: linear-gradient(135deg, #164b39, #21865c);
+        color: white;
+        padding: 28px 32px;
+    }
+
+        .booking-heading h2 {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .booking-heading p {
+            margin: 0;
+            color: #d9eee2;
+            font-size: 13px;
+        }
+
+    .booking-content {
+        padding: 30px 32px;
+    }
+
+    .booking-label {
+        color: #344e40;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .booking-input {
+        min-height: 47px;
+        border: 1px solid #dce8df;
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+        .booking-input:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25,135,84,.09);
+        }
+
+    .booking-info {
+        background: #f0f8f2;
+        border: 1px solid #dceee0;
+        border-radius: 12px;
+        padding: 17px;
+        color: #45634e;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .booking-slots {
+        background: #fbfdfb;
+        border: 1px solid #e2ebe4;
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    .booking-submit {
+        background: #198754;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 24px;
+        font-weight: 700;
+    }
+
+        .booking-submit:hover {
+            background: #146c43;
+            color: white;
+        }
+
+        .booking-submit:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+    #slotMessage {
+        font-size: 12px;
+        margin-top: 10px;
+    }
+
+    @@media(max-width: 600px) {
+        .booking-page {
+            margin: 20px 12px 40px;
+        }
+
+        .booking-content {
+            padding: 20px;
+        }
+
+        .booking-heading {
+            padding: 23px 20px;
+        }
+    }
+</style>
+
+<div class="container booking-page">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
             <span class="dashboard-eyebrow">APPOINTMENTS</span>
-            <h1>Book New Appointment</h1>
-            <p>Schedule a veterinary appointment for your pet.</p>
+            <h1 class="fw-bold mb-1">Book New Appointment</h1>
+            <p class="text-muted mb-0">
+                Choose your pet, service and an available appointment time.
+            </p>
         </div>
 
-        <a asp-action="Index" class="btn btn-outline-secondary">
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
             Back to Appointments
         </a>
     </div>
 
-    <div class="management-table-card">
+    <div class="booking-card">
 
-        <div class="management-card-heading">
-            <div>
-                <h2>Appointment Information</h2>
-                <p>Complete the information below to book your appointment.</p>
-            </div>
+        <div class="booking-heading">
+            <h2>Appointment Booking</h2>
+            <p>Find a suitable time with one of our available veterinarians.</p>
         </div>
 
-        <form asp-action="Create" method="post">
+        <div class="booking-content">
 
-            <div asp-validation-summary="ModelOnly"
-                 class="alert alert-danger"></div>
+            <form asp-action="Create"
+                  method="post"
+                  id="bookingForm">
 
-            <div class="row g-3">
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
 
-                <div class="col-md-6">
-                    <label asp-for="PetId" class="form-label">
-                        Select Pet
-                    </label>
+                <input type="hidden"
+                       asp-for="VeterinarianId"
+                       id="VeterinarianId" />
 
-                    <select asp-for="PetId"
-                            asp-items="ViewBag.PetId"
-                            class="form-select">
-                        <option value="">-- Select Your Pet --</option>
-                    </select>
+                <input type="hidden"
+                       asp-for="AppointmentDate"
+                       id="AppointmentDate" />
 
-                    <span asp-validation-for="PetId"
-                          class="text-danger"></span>
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="PetId"
+                               class="form-label booking-label">
+                            Select Your Pet
+                        </label>
+
+                        <select asp-for="PetId"
+                                asp-items="ViewBag.PetId"
+                                class="form-select booking-input"
+                                required>
+
+                            <option value="">
+                                -- Select Your Pet --
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="PetId"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="ServiceId"
+                               class="form-label booking-label">
+                            Select Service
+                        </label>
+
+                        <select asp-for="ServiceId"
+                                asp-items="ViewBag.ServiceId"
+                                class="form-select booking-input"
+                                id="ServiceId"
+                                required>
+
+                            <option value="">
+                                -- Select Service --
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="ServiceId"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label booking-label">
+                            Select Appointment Date
+                        </label>
+
+                        <input type="date"
+                               id="SelectedDate"
+                               class="form-control booking-input"
+                               value="@selectedDate"
+                               required />
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label booking-label">
+                            Available Appointment Times
+                        </label>
+
+                        <select id="AvailableSlot"
+                                class="form-select booking-input"
+                                disabled
+                                required>
+
+                            <option value="">
+                                Select a service and date first
+                            </option>
+
+                        </select>
+
+                        <div id="slotMessage"
+                             class="text-muted">
+                            Available times will appear here.
+                        </div>
+
+                        <span asp-validation-for="VeterinarianId"
+                              class="text-danger"></span>
+
+                        <span asp-validation-for="AppointmentDate"
+                              class="text-danger"></span>
+
+                    </div>
+
                 </div>
 
-                <div class="col-md-6">
-                    <label asp-for="VeterinarianId" class="form-label">
-                        Select Veterinarian
-                    </label>
+                <div class="booking-info mt-4">
+                    <strong>Booking Information</strong>
 
-                    <select asp-for="VeterinarianId"
-                            asp-items="ViewBag.VeterinarianId"
-                            class="form-select">
-                        <option value="">-- Select Veterinarian --</option>
-                    </select>
-
-                    <span asp-validation-for="VeterinarianId"
-                          class="text-danger"></span>
+                    <p class="mb-0 mt-2">
+                        Only available appointment times will be displayed.
+                        The veterinarian, service duration and price will be
+                        determined automatically from your selection.
+                        Your appointment will be submitted for confirmation.
+                    </p>
                 </div>
 
-                <div class="col-md-6">
-                    <label asp-for="ServiceId" class="form-label">
-                        Select Service
-                    </label>
+                <div class="d-flex gap-2 mt-4 flex-wrap">
 
-                    <select asp-for="ServiceId"
-                            asp-items="ViewBag.ServiceId"
-                            class="form-select">
-                        <option value="">-- Select Service --</option>
-                    </select>
+                    <button type="submit"
+                            class="booking-submit"
+                            id="submitButton"
+                            disabled>
+                        Book Appointment
+                    </button>
 
-                    <span asp-validation-for="ServiceId"
-                          class="text-danger"></span>
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
                 </div>
 
-                <div class="col-md-6">
-                    <label asp-for="AppointmentDate" class="form-label">
-                        Appointment Date and Time
-                    </label>
+            </form>
 
-                    <input asp-for="AppointmentDate"
-                           type="datetime-local"
-                           class="form-control" />
-
-                    <span asp-validation-for="AppointmentDate"
-                          class="text-danger"></span>
-                </div>
-
-            </div>
-
-            <div class="alert alert-info mt-4">
-                <strong>Appointment Information</strong>
-                <p class="mb-0 mt-2">
-                    The appointment duration and price will be
-                    calculated automatically based on the selected service.
-                    Your booking will be checked against the veterinarian's
-                    availability.
-                </p>
-            </div>
-
-            <div class="d-flex gap-2 mt-4">
-
-                <button type="submit" class="btn btn-success">
-                    Book Appointment
-                </button>
-
-                <a asp-action="Index" class="btn btn-outline-secondary">
-                    Cancel
-                </a>
-
-            </div>
-
-        </form>
-
+        </div>
     </div>
-
 </div>
 
 @section Scripts {
+
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        (() => {
+
+            const serviceSelect =
+                document.getElementById("ServiceId");
+
+            const dateInput =
+                document.getElementById("SelectedDate");
+
+            const slotSelect =
+                document.getElementById("AvailableSlot");
+
+            const veterinarianInput =
+                document.getElementById("VeterinarianId");
+
+            const appointmentDateInput =
+                document.getElementById("AppointmentDate");
+
+            const slotMessage =
+                document.getElementById("slotMessage");
+
+            const submitButton =
+                document.getElementById("submitButton");
+
+            const form =
+                document.getElementById("bookingForm");
+
+            const slotsUrl =
+                '@Url.Action("AvailableSlots", "Appointments")';
+
+            const originalVeterinarianId =
+                '@originalVeterinarianId';
+
+            const originalAppointmentDate =
+                '@originalAppointmentDate';
+
+            function localDateString(date) {
+
+                const year = date.getFullYear();
+
+                const month = String(
+                    date.getMonth() + 1
+                ).padStart(2, "0");
+
+                const day = String(
+                    date.getDate()
+                ).padStart(2, "0");
+
+                return `${year}-${month}-${day}`;
+            }
+
+            const today = localDateString(new Date());
+
+            dateInput.min = today;
+
+            if (!dateInput.value) {
+                dateInput.value = today;
+            }
+
+            function resetSlots(message) {
+
+                slotSelect.innerHTML =
+                    '<option value="">-- Select Available Time --</option>';
+
+                slotSelect.disabled = true;
+
+                veterinarianInput.value = "";
+                appointmentDateInput.value = "";
+
+                submitButton.disabled = true;
+
+                slotMessage.textContent = message;
+                slotMessage.className = "text-muted";
+            }
+
+            function updateSelectedSlot() {
+
+                const selected =
+                    slotSelect.options[slotSelect.selectedIndex];
+
+                if (!selected || !selected.value) {
+
+                    veterinarianInput.value = "";
+                    appointmentDateInput.value = "";
+
+                    submitButton.disabled = true;
+
+                    return;
+                }
+
+                const parts = selected.value.split("|");
+
+                veterinarianInput.value = parts[0];
+                appointmentDateInput.value = parts[1];
+
+                submitButton.disabled = false;
+
+                slotMessage.textContent =
+                    "Appointment time selected successfully.";
+
+                slotMessage.className = "text-success";
+            }
+
+            async function loadSlots() {
+
+                const serviceId = serviceSelect.value;
+                const date = dateInput.value;
+
+                resetSlots("Loading available appointment times...");
+
+                if (!serviceId || !date) {
+
+                    resetSlots(
+                        "Please select a service and appointment date."
+                    );
+
+                    return;
+                }
+
+                if (date < today) {
+
+                    resetSlots(
+                        "Please select today or a future date."
+                    );
+
+                    return;
+                }
+
+                try {
+
+                    const url =
+                        `${slotsUrl}?serviceId=${encodeURIComponent(serviceId)}&date=${encodeURIComponent(date)}`;
+
+                    const response = await fetch(url, {
+                        method: "GET",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load available times.");
+                    }
+
+                    const slots = await response.json();
+
+                    if (!Array.isArray(slots) || slots.length === 0) {
+
+                        resetSlots(
+                            "No available appointments were found for this date."
+                        );
+
+                        return;
+                    }
+
+                    slots.forEach(slot => {
+
+                        const option =
+                            document.createElement("option");
+
+                        option.value =
+                            `${slot.veterinarianId}|${slot.appointmentDate}`;
+
+                        option.textContent =
+                            `${slot.startTime} - ${slot.endTime} | ${slot.veterinarianName} | ${Number(slot.price).toFixed(2)}`;
+
+                        slotSelect.appendChild(option);
+
+                    });
+
+                    slotSelect.disabled = false;
+
+                    slotMessage.textContent =
+                        `${slots.length} available appointment time(s) found.`;
+
+                    slotMessage.className = "text-success";
+
+                    const previousValue =
+                        `${originalVeterinarianId}|${originalAppointmentDate}`;
+
+                    const previousOption = Array.from(
+                        slotSelect.options
+                    ).find(option => option.value === previousValue);
+
+                    if (previousOption) {
+
+                        slotSelect.value = previousValue;
+
+                        updateSelectedSlot();
+                    }
+
+                }
+                catch (error) {
+
+                    resetSlots(
+                        "Unable to load appointment times. Please try again."
+                    );
+
+                    console.error(error);
+
+                }
+            }
+
+            serviceSelect.addEventListener(
+                "change",
+                loadSlots
+            );
+
+            dateInput.addEventListener(
+                "change",
+                loadSlots
+            );
+
+            slotSelect.addEventListener(
+                "change",
+                updateSelectedSlot
+            );
+
+            form.addEventListener("submit", function (event) {
+
+                if (!veterinarianInput.value ||
+                    !appointmentDateInput.value) {
+
+                    event.preventDefault();
+
+                    slotMessage.textContent =
+                        "Please select an available appointment time.";
+
+                    slotMessage.className = "text-danger";
+
+                }
+
+            });
+
+            if (serviceSelect.value && dateInput.value) {
+                loadSlots();
+            }
+
+        })();
+    </script>
 }

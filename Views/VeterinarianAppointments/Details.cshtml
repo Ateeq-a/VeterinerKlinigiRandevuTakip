@@ -156,21 +156,29 @@
                       asp-route-id="@Model.Id"
                       method="post">
 
+                    <div asp-validation-summary="All"
+                         class="alert alert-danger"></div>
+
                     <div class="mb-3">
 
-                        <label for="examinationNote" class="form-label">
+                        <label for="ExaminationNote" class="form-label">
                             Examination Notes
+                            <span class="text-danger">*</span>
                         </label>
 
-                        <textarea id="examinationNote"
-                                  name="examinationNote"
+                        <textarea id="ExaminationNote"
+                                  name="ExaminationNote"
                                   class="form-control"
                                   rows="6"
                                   maxlength="2000"
+                                  required
                                   placeholder="Enter examination findings, diagnosis and recommendations...">@Model.ExaminationNote</textarea>
 
+                        <span asp-validation-for="ExaminationNote"
+                              class="text-danger"></span>
+
                         <div class="form-text">
-                            Maximum 2000 characters.
+                            Required. Maximum 2000 characters.
                         </div>
 
                     </div>

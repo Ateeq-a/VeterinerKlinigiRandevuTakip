@@ -1,5 +1,4 @@
-﻿
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Text.Json;
 using System.Net.Http;
 using Microsoft.AspNetCore.Authorization;
@@ -56,7 +55,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
 
             try
             {
-                // Get current user's pets
                 var pets = await _context.Pets
                     .AsNoTracking()
                     .Where(p => p.OwnerId == userId)
@@ -76,7 +74,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                     .Select(p => p.Id)
                     .ToArray();
 
-                // Get current user's appointments
                 var appointments = await _context.Appointments
                     .AsNoTracking()
                     .Where(a => petIds.Contains(a.PetId))
@@ -93,7 +90,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                     })
                     .ToListAsync(cancellationToken);
 
-                // Get current user's vaccination records
                 var vaccinations = await _context.VaccineRecords
                     .AsNoTracking()
                     .Where(v => petIds.Contains(v.PetId))
@@ -108,13 +104,27 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                     })
                     .ToListAsync(cancellationToken);
 
-                // Prepare verified user data
+                var services = await _context.Services
+                    .AsNoTracking()
+                    .Where(s => s.IsActive)
+                    .OrderBy(s => s.Name)
+                    .Select(s => new
+                    {
+                        s.Id,
+                        s.Name,
+                        s.Description,
+                        s.DurationMinutes,
+                        s.Price
+                    })
+                    .ToListAsync(cancellationToken);
+
                 var userData = new
                 {
                     GeneratedAt = DateTimeOffset.Now,
                     Pets = pets,
                     Appointments = appointments,
-                    Vaccinations = vaccinations
+                    Vaccinations = vaccinations,
+                    Services = services
                 };
 
                 var userDataJson = JsonSerializer.Serialize(
@@ -122,10 +132,10 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                     new JsonSerializerOptions(
                         JsonSerializerDefaults.Web));
 
-                // Send question and records to Groq AI
                 var answer = await _aiAssistantService.GenerateAnswerAsync(
                     question.Trim(),
                     userDataJson,
+                    userId,
                     cancellationToken);
 
                 return Json(new
@@ -137,7 +147,7 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             {
                 _logger.LogError(
                     ex,
-                    "AI provider connection failed.");
+                    "AI or MCP connection failed.");
 
                 return StatusCode(502, new
                 {
@@ -148,7 +158,7 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             {
                 _logger.LogError(
                     ex,
-                    "AI assistant configuration or provider error.");
+                    "AI assistant configuration or execution error.");
 
                 return StatusCode(502, new
                 {

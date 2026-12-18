@@ -1,5 +1,8 @@
 
+using System.Globalization;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -51,7 +54,7 @@ builder.Services.AddHttpContextAccessor();
 // MVC and API Controllers
 builder.Services.AddControllersWithViews();
 
-// Groq AI Assistant Service
+// Groq AI Assistant
 builder.Services.AddHttpClient<
     IAiAssistantService,
     GroqAiAssistantService>();
@@ -99,6 +102,14 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+// Automatically prepare clinic data in Development.
+// Existing data is preserved.
+// Running this multiple times will not create duplicates.
+if (app.Environment.IsDevelopment())
+{
+    await ClinicDataSeeder.SeedAsync(app.Services);
+}
+
 // HTTP Pipeline
 if (app.Environment.IsDevelopment())
 {
@@ -136,8 +147,132 @@ app.Use(async (context, next) =>
         return;
     }
 
-    var configuredEmail = app.Configuration["Mcp:UserEmail"];
+    var userIdHeader =
+        context.Request.Headers["X-VetCare-UserId"].ToString();
 
+    var timestampHeader =
+        context.Request.Headers["X-VetCare-Timestamp"].ToString();
+
+    var signatureHeader =
+        context.Request.Headers["X-VetCare-Signature"].ToString();
+
+    bool hasInternalHeaders =
+        !string.IsNullOrWhiteSpace(userIdHeader) ||
+        !string.IsNullOrWhiteSpace(timestampHeader) ||
+        !string.IsNullOrWhiteSpace(signatureHeader);
+
+    var userManager = context.RequestServices
+        .GetRequiredService<UserManager<ApplicationUser>>();
+
+    // Internal AI-to-MCP authentication
+    if (hasInternalHeaders)
+    {
+        var secret = app.Configuration["Mcp:ApiKey"];
+
+        bool validSignature = false;
+
+        if (!string.IsNullOrWhiteSpace(secret) &&
+            !string.IsNullOrWhiteSpace(userIdHeader) &&
+            !string.IsNullOrWhiteSpace(signatureHeader) &&
+            long.TryParse(
+                timestampHeader,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var timestamp))
+        {
+            var currentTime = DateTimeOffset.UtcNow
+                .ToUnixTimeSeconds();
+
+            if (timestamp >= currentTime - 300 &&
+                timestamp <= currentTime + 300)
+            {
+                var payload =
+                    $"{userIdHeader}.{timestampHeader}";
+
+                using var hmac = new HMACSHA256(
+                    Encoding.UTF8.GetBytes(secret));
+
+                var expectedSignature = hmac.ComputeHash(
+                    Encoding.UTF8.GetBytes(payload));
+
+                try
+                {
+                    var suppliedSignature =
+                        Convert.FromHexString(signatureHeader);
+
+                    validSignature =
+                        CryptographicOperations.FixedTimeEquals(
+                            expectedSignature,
+                            suppliedSignature);
+                }
+                catch (FormatException)
+                {
+                    validSignature = false;
+                }
+            }
+        }
+
+        if (!validSignature)
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status401Unauthorized;
+
+            await context.Response.WriteAsync(
+                "Invalid MCP internal authentication.");
+
+            return;
+        }
+
+        var internalUser = await userManager.FindByIdAsync(
+            userIdHeader);
+
+        if (internalUser == null)
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status401Unauthorized;
+
+            await context.Response.WriteAsync(
+                "MCP user was not found.");
+
+            return;
+        }
+
+        var internalClaims = new List<Claim>
+        {
+            new Claim(
+                ClaimTypes.NameIdentifier,
+                internalUser.Id),
+
+            new Claim(
+                ClaimTypes.Name,
+                internalUser.UserName ??
+                internalUser.Email ??
+                internalUser.Id),
+
+            new Claim(
+                ClaimTypes.Email,
+                internalUser.Email ?? string.Empty)
+        };
+
+        var internalRoles =
+            await userManager.GetRolesAsync(internalUser);
+
+        foreach (var role in internalRoles)
+        {
+            internalClaims.Add(
+                new Claim(ClaimTypes.Role, role));
+        }
+
+        context.User = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                internalClaims,
+                "McpInternal"));
+
+        await next();
+        return;
+    }
+
+    // External MCP authentication
     if (!app.Environment.IsDevelopment())
     {
         var expectedToken = app.Configuration["Mcp:ApiKey"];
@@ -161,6 +296,9 @@ app.Use(async (context, next) =>
         }
     }
 
+    // MCP Inspector identity
+    var configuredEmail = app.Configuration["Mcp:UserEmail"];
+
     if (string.IsNullOrWhiteSpace(configuredEmail))
     {
         context.Response.StatusCode =
@@ -171,9 +309,6 @@ app.Use(async (context, next) =>
 
         return;
     }
-
-    var userManager = context.RequestServices
-        .GetRequiredService<UserManager<ApplicationUser>>();
 
     var user = await userManager.FindByEmailAsync(
         configuredEmail);
@@ -191,20 +326,32 @@ app.Use(async (context, next) =>
 
     var claims = new List<Claim>
     {
-        new Claim(ClaimTypes.NameIdentifier, user.Id),
+        new Claim(
+            ClaimTypes.NameIdentifier,
+            user.Id),
+
         new Claim(
             ClaimTypes.Name,
             user.UserName ?? user.Email ?? user.Id),
+
         new Claim(
             ClaimTypes.Email,
             user.Email ?? configuredEmail)
     };
 
-    var identity = new ClaimsIdentity(
-        claims,
-        "McpApiKey");
+    var rolesForInspector =
+        await userManager.GetRolesAsync(user);
 
-    context.User = new ClaimsPrincipal(identity);
+    foreach (var role in rolesForInspector)
+    {
+        claims.Add(
+            new Claim(ClaimTypes.Role, role));
+    }
+
+    context.User = new ClaimsPrincipal(
+        new ClaimsIdentity(
+            claims,
+            "McpApiKey"));
 
     await next();
 });

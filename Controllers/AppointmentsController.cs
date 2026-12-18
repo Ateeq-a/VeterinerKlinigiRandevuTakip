@@ -1,4 +1,5 @@
 
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -70,7 +71,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
                 serviceId);
         }
 
-        // GET: Appointments
         public async Task<IActionResult> Index()
         {
             var userId = GetCurrentUserId();
@@ -92,7 +92,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             return View(appointments);
         }
 
-        // GET: Appointments/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -132,6 +131,44 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
             return View();
         }
 
+        // GET: Appointments/AvailableSlots
+        [HttpGet]
+        public async Task<IActionResult> AvailableSlots(
+            int serviceId,
+            DateOnly date,
+            CancellationToken cancellationToken)
+        {
+            if (GetCurrentUserId() == null)
+                return Unauthorized();
+
+            if (serviceId <= 0 || date == default)
+                return BadRequest();
+
+            var slots = await _clinicService.GetAvailableSlotsAsync(
+                serviceId,
+                date,
+                cancellationToken);
+
+            var result = slots.Select(slot => new
+            {
+                veterinarianId = slot.VeterinarianId,
+                veterinarianName = slot.VeterinarianName,
+                appointmentDate = slot.Start.ToString(
+                    "yyyy-MM-ddTHH:mm",
+                    CultureInfo.InvariantCulture),
+                startTime = slot.Start.ToString(
+                    "HH:mm",
+                    CultureInfo.InvariantCulture),
+                endTime = slot.End.ToString(
+                    "HH:mm",
+                    CultureInfo.InvariantCulture),
+                durationMinutes = slot.DurationMinutes,
+                price = slot.Price
+            });
+
+            return Json(result);
+        }
+
         // POST: Appointments/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -146,6 +183,20 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
 
             ModelState.Remove(nameof(Appointment.DurationMinutes));
             ModelState.Remove(nameof(Appointment.Price));
+
+            if (appointment.VeterinarianId <= 0)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.VeterinarianId),
+                    "Please select an available appointment slot.");
+            }
+
+            if (appointment.AppointmentDate == default)
+            {
+                ModelState.AddModelError(
+                    nameof(Appointment.AppointmentDate),
+                    "Please select an appointment date and time.");
+            }
 
             if (!ModelState.IsValid)
             {
@@ -287,7 +338,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
         }
 
         // GET: Appointments/Delete/5
-        // Displays the cancellation confirmation page.
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -315,7 +365,6 @@ namespace VeterinerKlinigiRandevuTakip.Controllers
         }
 
         // POST: Appointments/Delete/5
-        // Cancels the appointment without deleting its record.
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int? id)
